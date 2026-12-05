@@ -44,7 +44,7 @@ function ProcessCard({ step, index, total, scrollYProgress, isMobile }: CardProp
       y: 0,
       transition: { 
         duration: 0.6, 
-        ease: "easeOut",
+        ease: "easeOut" as const,
         delay: 0.1 
       } 
     }
