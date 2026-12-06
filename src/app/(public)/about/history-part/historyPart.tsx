@@ -13,6 +13,7 @@ export default function HistoryPart() {
             src="/img/pages/about/leo-murail-qui-parle.webp"
             alt="Léo Murail parlant face caméra"
             fill
+            sizes="(max-width: 1024px) 100vw, 50vw"
             className="history-img"
           />
         </div>
@@ -30,6 +31,7 @@ export default function HistoryPart() {
                 src="/img/pages/about/messo-logo-rules.webp"
                 alt="Premier logo de Léo Murail fait sur figma avec les règles"
                 fill
+                sizes="(max-width: 1024px) 45vw, 220px"
                 className="logo-img-rules"
               />
             </div>
@@ -38,6 +40,7 @@ export default function HistoryPart() {
                 src="/img/pages/about/messo-logo.webp"
                 alt="Premier logo de Léo Murail fait sur figma"
                 fill
+                sizes="(max-width: 1024px) 45vw, 220px"
                 className="logo-img-contain"
               />
             </div>

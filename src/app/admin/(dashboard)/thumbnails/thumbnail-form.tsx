@@ -35,6 +35,9 @@ export function ThumbnailForm({ thumbnail }: ThumbnailFormProps) {
     if (result.success) {
       router.push("/admin/thumbnails");
       router.refresh();
+    } else if (result.unauthorized) {
+      router.replace("/admin/login?reason=expired");
+      router.refresh();
     } else {
       setError(result.error || "Une erreur est survenue");
       setLoading(false);

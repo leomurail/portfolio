@@ -33,6 +33,9 @@ export function TagForm({ tag }: TagFormProps) {
     if (result.success) {
       router.push("/admin/tags");
       router.refresh();
+    } else if (result.unauthorized) {
+      router.replace("/admin/login?reason=expired");
+      router.refresh();
     } else {
       setError(result.error || "Une erreur est survenue");
       setLoading(false);

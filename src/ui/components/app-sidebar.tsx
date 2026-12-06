@@ -57,7 +57,8 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
 
   const handleLogout = async () => {
     await logout();
-    router.push("/admin/login");
+    router.replace("/admin/login");
+    router.refresh();
   };
 
   return (

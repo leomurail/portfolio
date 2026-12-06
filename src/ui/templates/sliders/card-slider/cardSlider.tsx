@@ -59,10 +59,13 @@ export default async function CardSlider({ categoryId, step }: Props) {
 
   const projects = data.map((project, index) => (
     <ProjectCard
-      key={index}
+      key={project.slug || index}
       title={project.name}
       href={"/projects/" + project.slug}
-      tags={project.tags_join.map((item) => item.tags)}
+      categoryName={project.category?.name}
+      tags={(project.tags_join ?? [])
+        .map((item) => item?.tags)
+        .filter((tag): tag is { name: string; slug: string } => Boolean(tag))}
       thumbnail={project.thumbnail}
     />
   ));

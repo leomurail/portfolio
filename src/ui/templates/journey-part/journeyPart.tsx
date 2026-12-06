@@ -17,7 +17,10 @@ export default function JourneyPart() {
     if (!container) return;
 
     const updateHeight = () => {
-      const horizontalScrollDistance = container.scrollWidth - window.innerWidth;
+      const horizontalScrollDistance = Math.max(
+        0,
+        container.scrollWidth - window.innerWidth,
+      );
       setDynamicHeight(horizontalScrollDistance + window.innerHeight);
     };
 

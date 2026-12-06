@@ -12,6 +12,7 @@ import type { StateProps } from "@/app/(public)/about/totems-part/totemsPart";
 
 interface props {
   value: {
+    path: string;
     scale?: Vector3 | undefined;
     position?: Vector3 | undefined;
     rotation?: [number, number, number] | undefined;
@@ -110,7 +111,7 @@ export default function Totem({
       >
         <Model
           ref={totem}
-          path={"/glb/totem-" + (index + 1) + ".glb"}
+          path={value.path}
           args={value}
         />
         <mesh

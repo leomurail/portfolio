@@ -1,13 +1,18 @@
-import Link from "next/link";
+import Btn from "@/ui/components/btns/btn";
 
 export default function NotFound() {
   return (
-    <div className="flex flex-col items-center justify-center min-h-screen text-center">
-      <h2 className="text-2xl font-bold mb-4">404 - Page Non Trouvée</h2>
-      <p className="mb-4">La page que vous cherchez n'existe pas.</p>
-      <Link href="/" className="text-blue-500 hover:underline">
-        Retourner à l'accueil
-      </Link>
-    </div>
+    <section className="public-status-page">
+      <h2>404 - Page non trouvée</h2>
+      <p>La page ou le projet que vous cherchez n&apos;existe pas ou n&apos;est plus disponible.</p>
+      <div className="public-status-actions">
+        <Btn path="/" color="blue">
+          Retour à l&apos;accueil
+        </Btn>
+        <Btn path="/projects" color="dark-grey">
+          Voir les projets
+        </Btn>
+      </div>
+    </section>
   );
 }

@@ -1,10 +1,13 @@
 .project-cat {
   display: flex;
   flex-direction: column;
+  gap: var(--s-size);
+  width: 100%;
 }
 
 .project-cat .title {
   display: flex;
+  align-items: center;
   gap: var(--s-size);
 }
 
@@ -13,17 +16,12 @@
   font-weight: 500;
 }
 
-@media (max-width: 1024px) {
-  .project-cat .title {
-    padding-inline: var(--two-xl-size);
-  }
+.project-cat .project-cat-actions {
+  display: flex;
+  align-items: center;
 }
 
 @media (max-width: 425px) {
-  .project-cat .title {
-    padding-inline: var(--s-size);
-  }
-
   .project-cat .title h3 {
     font-size: 20px;
   }
@@ -38,9 +36,11 @@
   display: flex;
   justify-content: center;
   align-items: center;
-  height: 440px;
+  min-height: 200px;
+  padding: var(--l-size);
   width: 100%;
-  color: var(--white);
-  font-size: 1.2rem;
-  opacity: 0.7;
+  color: var(--white-color);
+  font-size: 1.1rem;
+  opacity: 0.75;
+  text-align: center;
 }

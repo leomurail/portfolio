@@ -4,79 +4,63 @@ import ProjectCard from "@/ui/components/cards/projectCard";
 import StrateSlider from "@/ui/templates/sliders/card-slider/strateSlider";
 import Btn from "@/ui/components/btns/btn";
 
-//const
-import { catsData } from "./constants";
-
-//db
-import prisma from "@/lib/prisma";
-
 //styles
 import "./projectCat.css";
 
-//type
-interface props {
-  cat: keyof typeof catsData;
+export interface ProjectCatItem {
+  name: string;
+  slug: string;
+  thumbnail?: {
+    path: string;
+    width: number;
+    height: number;
+    alt: string;
+  } | null;
+  category?: {
+    name: string;
+  } | null;
+  tags_join?: {
+    tags?: {
+      name: string;
+      slug: string;
+    } | null;
+  }[];
 }
 
-export default async function ProjectCat({ cat }: props) {
-  const current = catsData[cat];
+interface Props {
+  title: string;
+  slug: string;
+  projects: ProjectCatItem[];
+}
 
-  const data = await prisma.projects.findMany({
-    where: {
-      category_id: current.category_id,
-    },
-    select: {
-      name: true,
-      slug: true,
-      url: true,
-      desc: true,
-      other_url: true,
-      thumbnail: {
-        select: {
-          path: true,
-          width: true,
-          height: true,
-          alt: true,
-        },
-      },
-      category: {
-        select: {
-          name: true,
-        },
-      },
-      tags_join: {
-        select: {
-          tags: {
-            select: {
-              name: true,
-              slug: true,
-            },
-          },
-        },
-      },
-    },
-  });
-
-  let pickedIcon = "";
-
-  switch (current.slug) {
+function getCategoryIcon(slug: string): string {
+  switch (slug) {
     case "web-development":
-      pickedIcon = "code-editing";
-      break;
+    case "developpement-web":
+      return "code-editing";
     case "print-design":
-      pickedIcon = "print-design";
-      break;
+    case "design-print":
+      return "print-design";
     case "web-design":
-      pickedIcon = "web-design";
-      break;
+    case "design-web":
+      return "web-design";
+    case "video-editing":
+    case "montage-video":
+      return "video-editing";
+    default:
+      return "";
   }
+}
 
-  if (data.length === 0) {
+export default function ProjectCat({ title, slug, projects }: Props) {
+  const pickedIcon = getCategoryIcon(slug);
+
+  if (!projects || projects.length === 0) {
     return (
       <div className="project-cat">
         <div className="desktop title">
           {pickedIcon && <Icon size={45} picked={pickedIcon} />}
-          <h3>{current.title}</h3>
+          <h3>{title}</h3>
         </div>
         <div className="no-data">
           <p>Aucun projet trouvé dans cette catégorie.</p>
@@ -85,28 +69,31 @@ export default async function ProjectCat({ cat }: props) {
     );
   }
 
-  const projects = data.map((project, index) => (
+  const projectCards = projects.map((project, index) => (
     <ProjectCard
-      key={index}
+      key={project.slug || index}
       title={project.name}
-      href={"/projects/" + project.slug}
-      tags={project.tags_join.map((item) => item.tags)}
+      href={`/projects/${project.slug}`}
+      categoryName={project.category?.name}
+      tags={(project.tags_join ?? [])
+        .map((item) => item?.tags)
+        .filter((tag): tag is { name: string; slug: string } => Boolean(tag))}
       thumbnail={project.thumbnail}
     />
   ));
 
   return (
     <div className="project-cat">
-      <div className="desktop title">
+      <div className="title">
         {pickedIcon && <Icon size={45} picked={pickedIcon} />}
-        <h3>{current.title}</h3>
+        <h3>{title}</h3>
       </div>
-      <StrateSlider step={300}>{projects}</StrateSlider>
-      <section className="min-width">
-        <Btn path="/projects" color="grey">
+      <StrateSlider step={380}>{projectCards}</StrateSlider>
+      <div className="project-cat-actions">
+        <Btn path={`/projects?category=${encodeURIComponent(slug)}`} color="grey">
           Voir plus
         </Btn>
-      </section>
+      </div>
     </div>
   );
 }

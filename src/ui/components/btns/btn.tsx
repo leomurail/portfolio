@@ -2,7 +2,7 @@
 
 // npm
 import Link from "next/link";
-import { useRef } from "react";
+import { sanitizeUrl } from "@/lib/security/validation";
 
 // styles
 import "./btn.css";
@@ -13,6 +13,7 @@ interface Props<T> {
   path?: string;
   onClick?: () => T;
   className?: string;
+  type?: "button" | "submit" | "reset";
 }
 
 export default function Btn<T>({
@@ -21,6 +22,7 @@ export default function Btn<T>({
   path,
   onClick,
   className,
+  type,
 }: Props<T>) {
   let borderColor = "";
   let backgroundColor = "";
@@ -56,19 +58,31 @@ export default function Btn<T>({
     "--border-color": borderColor,
   } as React.CSSProperties;
 
-  const content = path ? (
-    <Link href={path} onClick={onClick}>
-      <div style={style} className={`btn ${color} ${className}`}>
-        <div className="btn-content">{children}</div>
-      </div>
+  const safePath = path ? sanitizeUrl(path, "#") : undefined;
+  const isExternal = safePath
+    ? safePath.startsWith("http://") || safePath.startsWith("https://")
+    : false;
+
+  const btnClassName = ["btn", color, className].filter(Boolean).join(" ");
+
+  const content = safePath ? (
+    <Link
+      href={safePath}
+      onClick={onClick}
+      rel={isExternal ? "noopener noreferrer" : undefined}
+    >
+      <span style={style} className={btnClassName}>
+        <span className="btn-content">{children}</span>
+      </span>
     </Link>
   ) : (
     <button
+      type={type}
       style={style}
-      className={`btn ${color} ${className}`}
+      className={btnClassName}
       onClick={onClick}
     >
-      <div className="btn-content">{children}</div>
+      <span className="btn-content">{children}</span>
     </button>
   );
 

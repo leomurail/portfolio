@@ -14,7 +14,7 @@ import "./contactForm.css";
 export default function ContactForm() {
   const options = [
     {
-      name: "Mes servies",
+      name: "Mes services",
       value: "about-services",
     },
     {
@@ -22,7 +22,7 @@ export default function ContactForm() {
       value: "about-brand",
     },
     {
-      name: "autre",
+      name: "Autre",
       value: "about-other",
     },
   ];
@@ -39,11 +39,11 @@ export default function ContactForm() {
       <TextInput label="Entreprise" name="entreprise" />
       <SelectInput label="Demande" name="demand" options={options} />
       <TextAreaInput label="Message" name="message" />
-      <Btn color="glass">
+      <Btn color="glass" type="submit">
         Envoyer
         <Image
           src="/img/icons/purple/plane.svg"
-          alt="send message icon plante"
+          alt="Icône d'envoi de message"
           width={20}
           height={20}
         />

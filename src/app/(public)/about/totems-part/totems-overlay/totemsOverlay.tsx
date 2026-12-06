@@ -66,35 +66,38 @@ export default function TotemsOverlay({
     );
   });
 
-  const isSelected = selected.current || selected.current == 0;
+  const selectedIdx = selected.current;
+  const activeState =
+    selectedIdx !== null ? allStates[selectedIdx] : undefined;
+  const activeSkill =
+    selectedIdx !== null ? softSkills[selectedIdx] : undefined;
+  const isOverlayOpen = Boolean(activeState?.click && activeSkill);
 
   return (
     <div className="overlay">
-      <ul
-        className={`btns ${isSelected && allStates[selected.current as number].click ? "display-none" : ""}`}
-      >
+      <ul className={`btns ${isOverlayOpen ? "display-none" : ""}`}>
         {btnsEl}
       </ul>
       <div
-        className={`data-overlay desktop ${isSelected && allStates[selected.current as number].click ? "" : "display-none"}`}
+        className={`data-overlay desktop ${isOverlayOpen ? "" : "display-none"}`}
       >
-        {isSelected && (
+        {isOverlayOpen && activeSkill && selectedIdx !== null && (
           <>
             <Icon
               picked="cross-menu"
               size={25}
               onClick={() => {
-                setAllStates((prev) => {
-                  const value = [...prev];
-                  value[selected.current as number].click = false;
-                  return value;
-                });
+                setAllStates((prev) =>
+                  prev.map((item, i) =>
+                    i === selectedIdx ? { ...item, click: false } : item,
+                  ),
+                );
                 oneIsShown.current = false;
               }}
             />
             <div className="content">
-              <h2>{softSkills[selected.current as number].title}</h2>
-              <p>{softSkills[selected.current as number].desc}</p>
+              <h2>{activeSkill.title}</h2>
+              <p>{activeSkill.desc}</p>
             </div>
           </>
         )}

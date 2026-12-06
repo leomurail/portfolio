@@ -1,11 +1,13 @@
 .btn {
   display: grid;
   place-items: center;
+  gap: 6px;
   width: 100%;
-  padding: var(--s-size);
+  padding: 16px 22px;
   text-decoration: none;
-  font-weight: bold;
+  font-weight: 600;
   font-size: var(--m-font-size);
+  line-height: 1.2;
   transition: all 0.4s;
 
   background-color: var(--background-color);
@@ -18,13 +20,14 @@
   background-color: var(--background-color-hover);
 }
 
-.btn div.btn-content {
+.btn .btn-content {
   width: 100%;
   align-items: center;
   justify-content: center;
   display: flex;
   gap: var(--three-xs-size);
   padding: 0 !important;
+  white-space: nowrap;
 }
 
 .btn::after {
@@ -32,7 +35,7 @@
   display: block;
   width: 6px;
   height: 2px;
-  margin: auto;
+  margin: 0 auto;
   transition: all 0.2s;
   background-color: white;
 }
@@ -60,7 +63,7 @@
     padding: var(--xs-size);
   }
 
-  .btn div.btn-content {
+  .btn .btn-content {
     font-size: var(--s-font-size);
   }
 }

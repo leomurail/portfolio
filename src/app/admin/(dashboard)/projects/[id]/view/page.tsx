@@ -1,4 +1,5 @@
 import { ProjectActions } from "@/lib/actions/admin";
+import { requireAdminOrRedirect } from "@/lib/security/session";
 import { Button } from "@/ui/components/ui/button";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -9,14 +10,17 @@ import {
   CardTitle,
 } from "@/ui/components/ui/card";
 
+export const dynamic = "force-dynamic";
+
 export default async function ViewProjectPage({
   params,
 }: {
   params: Promise<{ id: string }>;
 }) {
+  await requireAdminOrRedirect();
   const resolvedParams = await params;
-  const id = parseInt(resolvedParams.id);
-  if (isNaN(id)) return notFound();
+  const id = Number(resolvedParams.id);
+  if (!Number.isInteger(id) || id <= 0) return notFound();
 
   const project = await ProjectActions.getById(id);
   if (!project) return notFound();

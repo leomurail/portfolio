@@ -9,10 +9,14 @@ interface props {
 }
 
 export default function ContentImgDiv({ data }: props) {
+  if (!data || data.length === 0) {
+    return null;
+  }
+
   const rowImgEl = data.map((param, index) => (
     <RowImgDiv
       key={index}
-      reverse={index == 1}
+      reverse={index % 2 === 1}
       title={param.title}
       path={param.img}
       desc={param.desc}

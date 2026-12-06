@@ -1,38 +1,80 @@
-//npm
-import { Suspense } from "react";
+//db
+import prisma from "@/lib/prisma";
 
 //components
 import ProjectCat from "./projectCat";
 import Btn from "@/ui/components/btns/btn";
 import Icon from "@/ui/components/illu/icon";
-import SkeletonLoading from "@/ui/components/loading/skeleton-loading/skeletonLoading";
-
-//constants
-import { catsData } from "./constants";
 
 //styles
 import "./projectPart.css";
 
-export default function ProjectPart() {
-  const projectCats = Object.keys(catsData).map((param) => {
-    const key = param as keyof typeof catsData;
-    return (
-      <li key={key} className="project-cat-li">
-        <Suspense
-          fallback={
-            <SkeletonLoading
-              width="90vw"
-              height="440px"
-              borderRadius={20}
-              className="center"
-            />
-          }
-        >
-          <ProjectCat key={key} cat={key} />
-        </Suspense>
-      </li>
-    );
+export default async function ProjectPart() {
+  const categoriesWithProjects = await prisma.categories.findMany({
+    orderBy: {
+      id: "asc",
+    },
+    include: {
+      projects: {
+        orderBy: {
+          id: "desc",
+        },
+        select: {
+          name: true,
+          slug: true,
+          thumbnail: {
+            select: {
+              path: true,
+              width: true,
+              height: true,
+              alt: true,
+            },
+          },
+          category: {
+            select: {
+              name: true,
+            },
+          },
+          tags_join: {
+            select: {
+              tags: {
+                select: {
+                  name: true,
+                  slug: true,
+                },
+              },
+            },
+          },
+        },
+      },
+    },
   });
+
+  const nonEmptyCategories = categoriesWithProjects.filter(
+    (category) => (category.projects ?? []).length > 0,
+  );
+
+  if (nonEmptyCategories.length === 0) {
+    return (
+      <section id="project-part" className="project-part no-max-width">
+        <div className="container">
+          <div className="top">
+            <h2>MES PROJETS</h2>
+          </div>
+          <div className="projects-empty-state">
+            <h3>Aucun projet publié pour le moment</h3>
+            <p>
+              Mes prochaines réalisations apparaîtront ici dès qu&apos;elles
+              seront publiées.
+            </p>
+            <Btn path="/contact" color="blue">
+              Me contacter
+            </Btn>
+          </div>
+        </div>
+      </section>
+    );
+  }
 
   return (
     <section id="project-part" className="project-part no-max-width">
@@ -43,7 +85,17 @@ export default function ProjectPart() {
             Tous les projets <Icon picked="eye" size={20} />
           </Btn>
         </div>
-        <ul className="project-cats">{projectCats}</ul>
+        <ul className="project-cats">
+          {nonEmptyCategories.map((category) => (
+            <li key={category.id} className="project-cat-li">
+              <ProjectCat
+                title={category.name}
+                slug={category.slug}
+                projects={category.projects ?? []}
+              />
+            </li>
+          ))}
+        </ul>
       </div>
     </section>
   );

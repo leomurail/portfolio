@@ -230,6 +230,44 @@ section.min-width {
   display: none !important;
 }
 
+.public-status-page {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 70vh;
+  padding: var(--three-xl-size) var(--m-size);
+  text-align: center;
+  gap: var(--s-size);
+}
+
+.public-status-page h2 {
+  font-size: var(--h3-font-size);
+  font-weight: 700;
+}
+
+.public-status-page p {
+  font-size: var(--m-font-size);
+  opacity: 0.75;
+  max-width: 480px;
+}
+
+.public-status-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--xs-size);
+  margin-top: var(--two-xs-size);
+}
+
+.logo-fallback-wrapper {
+  display: flex;
+  flex: 1;
+  width: 100%;
+  align-items: center;
+  justify-content: center;
+}
+
 /*———————————————————————————*/
 
 /*—————————————————RESPONSIVE————————————————————*/

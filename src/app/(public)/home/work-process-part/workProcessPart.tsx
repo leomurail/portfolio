@@ -11,6 +11,7 @@ import { EffectComposer, Bloom } from "@react-three/postprocessing";
 // components
 import Star from "./star";
 import LoaderThree from "@/ui/components/3D/loader/loaderThree";
+import ThreeErrorBoundary from "@/ui/components/3D/error-boundary/threeErrorBoundary";
 
 // constants
 import { PROCESS_STEPS } from "./constants";
@@ -80,9 +81,11 @@ function ProcessCard({ step, index, total, scrollYProgress, isMobile }: CardProp
 
 export default function WorkProcessPart() {
   const containerRef = useRef<HTMLDivElement>(null);
+  const [isMounted, setIsMounted] = useState(false);
   const [isMobile, setIsMobile] = useState(false);
   
   useEffect(() => {
+    setIsMounted(true);
     const handleResize = () => {
       setIsMobile(window.innerWidth <= 1024);
     };
@@ -125,18 +128,22 @@ export default function WorkProcessPart() {
 
           {!isMobile && (
             <div className="canvas-wrapper">
-              <Canvas className="star-canvas-full">
-                <Suspense fallback={<LoaderThree />}>
-                  <Star scrollYProgress={scrollYProgress} />
-                  <ambientLight intensity={0.5} />
-                  <spotLight position={[10, 10, 10]} angle={0.15} penumbra={1} intensity={2} />
-                  <Environment preset="city" />
-                  <ContactShadows position={[0, -2.5, 0]} opacity={0.4} scale={10} blur={2.5} far={4} />
-                  <EffectComposer>
-                    <Bloom luminanceThreshold={0.2} mipmapBlur intensity={1.5} radius={0.4} />
-                  </EffectComposer>
-                </Suspense>
-              </Canvas>
+              {isMounted && (
+                <ThreeErrorBoundary fallback={null}>
+                  <Canvas className="star-canvas-full">
+                    <Suspense fallback={<LoaderThree />}>
+                      <Star scrollYProgress={scrollYProgress} />
+                      <ambientLight intensity={0.5} />
+                      <spotLight position={[10, 10, 10]} angle={0.15} penumbra={1} intensity={2} />
+                      <Environment preset="city" />
+                      <ContactShadows position={[0, -2.5, 0]} opacity={0.4} scale={10} blur={2.5} far={4} />
+                      <EffectComposer>
+                        <Bloom luminanceThreshold={0.2} mipmapBlur intensity={1.5} radius={0.4} />
+                      </EffectComposer>
+                    </Suspense>
+                  </Canvas>
+                </ThreeErrorBoundary>
+              )}
             </div>
           )}
         </div>

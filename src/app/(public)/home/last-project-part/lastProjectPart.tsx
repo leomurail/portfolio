@@ -1,42 +1,96 @@
-"use client";
+//npm
+import Image from "next/image";
 
-// components
+//db
+import prisma from "@/lib/prisma";
+
+//components
 import Btn from "@/ui/components/btns/btn";
 import Icon from "@/ui/components/illu/icon";
+import { sanitizeThumbnailPath } from "@/lib/security/validation";
 
-// styles
+//styles
 import "./lastProjectPart.css";
 
-const imgLeoQuiTravaille = "https://www.figma.com/api/mcp/asset/af51ef95-d3d9-49ff-9d70-a2b01eeed51e";
+export default async function LastProjectPart() {
+  const latestProject = await prisma.projects.findFirst({
+    orderBy: {
+      id: "desc",
+    },
+    select: {
+      name: true,
+      slug: true,
+      desc: true,
+      category: {
+        select: {
+          name: true,
+        },
+      },
+      thumbnail: {
+        select: {
+          path: true,
+          alt: true,
+          width: true,
+          height: true,
+        },
+      },
+    },
+  });
 
-export default function LastProjectPart() {
+  if (!latestProject) {
+    return null;
+  }
+
+  const safeThumbPath = sanitizeThumbnailPath(latestProject.thumbnail?.path, "");
+  const paragraphs = (latestProject.desc ?? "")
+    .split(/\n\n+/)
+    .map((paragraph) => paragraph.trim())
+    .filter(Boolean);
+
   return (
     <section id="last-project-part" className="no-max-width">
       <div className="container">
         <div className="last-project-box">
           <div className="image-container">
-            <img src={imgLeoQuiTravaille} alt="Léo qui travaille" />
+            {safeThumbPath ? (
+              <Image
+                src={safeThumbPath}
+                alt={latestProject.thumbnail?.alt || latestProject.name}
+                width={latestProject.thumbnail?.width || 800}
+                height={latestProject.thumbnail?.height || 600}
+              />
+            ) : (
+              <div className="image-fallback">
+                <span>{latestProject.name}</span>
+              </div>
+            )}
           </div>
           <div className="content">
-            <h2>Dernier projet réalisé</h2>
-            <div className="category-tag">
-              <span>Catégorie</span>
+            <span className="section-eyebrow">Dernier projet réalisé</span>
+            <h2>{latestProject.name}</h2>
+            {latestProject.category?.name && (
+              <div className="category-tag">
+                <span>{latestProject.category.name}</span>
+              </div>
+            )}
+            <div className="description">
+              {paragraphs.length > 0 ? (
+                paragraphs.map((paragraph, index) => (
+                  <p key={index}>{paragraph}</p>
+                ))
+              ) : (
+                <p>Découvrez les détails de cette réalisation.</p>
+              )}
             </div>
-            <p>
-              Lorem ipsum dolor sit amet, consectetur adipiscing elit. Maecenas
-              finibus dignissim tellus non efficitur. Pellentesque magna mi,
-              lacinia nec fermentum id, ultrices sed augue. Pellentesque lorem
-              arcu, condimentum et vehicula vitae, vestibulum eu orci. Nunc eu
-              lacus imperdiet, porttitor ante sed, placerat orci.
-              <br />
-              <br />
-              Praesent aliquam et eros eu vulputate. Praesent vitae urna feugiat,
-              feugiat est vel, aliquam nunc. Ut consequat augue at risus facilisis
-              eleifend.
-            </p>
-            <Btn path="/projects/last" color="blue" className="action-btn">
-              Voir le projet <Icon picked="eye" size={20} />
-            </Btn>
+            {latestProject.slug && (
+              <Btn
+                path={`/projects/${latestProject.slug}`}
+                color="blue"
+                className="action-btn"
+              >
+                Voir le projet <Icon picked="eye" size={20} />
+              </Btn>
+            )}
           </div>
         </div>
       </div>

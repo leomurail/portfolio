@@ -1,4 +1,5 @@
 import { ProjectActions } from "@/lib/actions/admin";
+import { requireAdminOrRedirect } from "@/lib/security/session";
 import { Button } from "@/ui/components/ui/button";
 import {
   Table,
@@ -14,6 +15,7 @@ import { DeleteProjectButton } from "./delete-button";
 export const dynamic = "force-dynamic";
 
 export default async function AdminProjectsPage() {
+  await requireAdminOrRedirect();
   const projects = await ProjectActions.getAll();
 
   return (

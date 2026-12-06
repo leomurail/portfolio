@@ -6,12 +6,32 @@ import { notFound } from "next/navigation";
 //components
 import Tag from "@/ui/components/tags/tag";
 import Btn from "@/ui/components/btns/btn";
-
-//fonts
-import { fonts } from "@/lib/fonts";
+import { sanitizeThumbnailPath, sanitizeUrl } from "@/lib/security/validation";
 
 //styles
 import "./singlePost.css";
+
+interface OtherUrlItem {
+  label: string;
+  url: string;
+}
+
+function parseOtherUrls(value: unknown): OtherUrlItem[] {
+  if (!Array.isArray(value)) return [];
+  return value
+    .filter(
+      (item): item is { label: string; url: string } =>
+        Boolean(item) &&
+        typeof item === "object" &&
+        typeof (item as Record<string, unknown>).label === "string" &&
+        typeof (item as Record<string, unknown>).url === "string",
+    )
+    .map((item) => ({
+      label: item.label.trim(),
+      url: sanitizeUrl(item.url, ""),
+    }))
+    .filter((item) => item.label.length > 0 && item.url.length > 0);
+}
 
 export default async function Page({
   params,
@@ -20,10 +40,11 @@ export default async function Page({
 }) {
   const { slug } = await params;
 
-  // Fetch data from Prisma
+  if (!slug?.trim()) notFound();
+
   const data = await prisma.projects.findFirst({
     where: {
-      slug: slug,
+      slug,
     },
     select: {
       name: true,
@@ -57,40 +78,76 @@ export default async function Page({
 
   if (!data) notFound();
 
-  const otherUrl = data.other_url as { label: string; url: string }[];
+  const tags = (data.tags_join ?? [])
+    .map((item) => item?.tags?.name?.trim())
+    .filter((name): name is string => Boolean(name));
+
+  const paragraphs = (data.desc ?? "")
+    .split(/\n\n+/)
+    .map((paragraph) => paragraph.trim())
+    .filter(Boolean);
+
+  const mainUrl = sanitizeUrl(data.url, "");
+  const otherUrl = parseOtherUrls(data.other_url);
+  const safeThumbPath = sanitizeThumbnailPath(data.thumbnail?.path, "");
+  const thumbWidth =
+    data.thumbnail?.width && data.thumbnail.width > 0
+      ? data.thumbnail.width
+      : 800;
+  const thumbHeight =
+    data.thumbnail?.height && data.thumbnail.height > 0
+      ? data.thumbnail.height
+      : 600;
 
   return (
-    <section id="single-post">
+    <section id="single-post" className="container">
       <div className="left">
+        {data.category?.name && (
+          <span className="single-post-category">{data.category.name}</span>
+        )}
         <h1>{data.name}</h1>
-        <div className="tags">
-          {data.tags_join.map((param, index) => (
-            <Tag style="normal" key={index}>
-              {param.tags.name}
-            </Tag>
-          ))}
-        </div>
+        {tags.length > 0 && (
+          <div className="tags">
+            {tags.map((tagName, index) => (
+              <Tag style="normal" key={index}>
+                {tagName}
+              </Tag>
+            ))}
+          </div>
+        )}
         <div className="desc">
-          {data.desc?.split("\n\n").map((param, index) => (
-            <p key={index}>{param}</p>
-          ))}
+          {paragraphs.length > 0 ? (
+            paragraphs.map((param, index) => <p key={index}>{param}</p>)
+          ) : (
+            <p className="desc-empty">
+              Aucune description renseignée pour ce projet.
+            </p>
+          )}
         </div>
         <div className="container-btns">
-          <Btn path={data.url}>Voir le projet</Btn>
-          {otherUrl &&
-            otherUrl.map((param, index) => (
-              <Btn key={index} color="blue" path={param.url}>
-                {param.label}
-              </Btn>
-            ))}
+          {mainUrl && <Btn path={mainUrl}>Voir le projet</Btn>}
+          {otherUrl.map((param, index) => (
+            <Btn key={index} color="blue" path={param.url}>
+              {param.label}
+            </Btn>
+          ))}
+          <Btn color="dark-grey" path="/projects">
+            Retour aux projets
+          </Btn>
         </div>
       </div>
-      <Image
-        width={data.thumbnail.width}
-        height={data.thumbnail.height}
-        alt={data.thumbnail.alt}
-        src={data.thumbnail.path}
-      />
+      {safeThumbPath ? (
+        <Image
+          width={thumbWidth}
+          height={thumbHeight}
+          alt={data.thumbnail?.alt || data.name}
+          src={safeThumbPath}
+        />
+      ) : (
+        <div className="single-post-no-image">
+          <span>{data.name}</span>
+        </div>
+      )}
     </section>
   );
 }

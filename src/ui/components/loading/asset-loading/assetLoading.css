@@ -1,14 +1,30 @@
 .loading {
   width: 20px;
   height: 20px;
-  display: flex;
+  display: inline-flex;
   gap: var(--three-xs-size);
   align-items: center;
   justify-content: center;
 }
 
 .loading .bar {
+  display: block;
   width: 3px;
   height: 3px;
   background-color: var(--white-color);
+  animation: asset-loading-bar 2s infinite ease-in-out;
+}
+
+.loading .bar.bar-delayed {
+  animation-delay: 1s;
+}
+
+@keyframes asset-loading-bar {
+  0%,
+  100% {
+    transform: scaleY(1);
+  }
+  50% {
+    transform: scaleY(4);
+  }
 }

@@ -1,3 +1,6 @@
+//npm
+import { Suspense } from "react";
+
 //components
 import HeroPart from "./home/hero-part/heroPart";
 import SentencePart from "./home/sentence-part/sentencePart";
@@ -12,11 +15,15 @@ export default function Page() {
     <div id="home-page">
       <HeroPart />
       <SentencePart />
-      <LastProjectPart />
+      <Suspense fallback={null}>
+        <LastProjectPart />
+      </Suspense>
       <JourneyPart />
       <BrandPart />
       <WorkProcessPart />
-      <ProjectPart />
+      <Suspense fallback={null}>
+        <ProjectPart />
+      </Suspense>
     </div>
   );
 }

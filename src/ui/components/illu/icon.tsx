@@ -1,7 +1,7 @@
 "use client";
 
 //npm
-import { useEffect, useState, Suspense } from "react";
+import { Suspense } from "react";
 import dynamic from "next/dynamic";
 
 //components
@@ -9,6 +9,30 @@ import AssetLoading from "../loading/asset-loading/assetLoading";
 
 //styles
 import "./icon.css";
+
+type SvgComponent = React.ComponentType<{
+  width?: number;
+  fill?: string;
+}>;
+
+const EmptySvg: SvgComponent = () => null;
+const iconCache = new Map<string, SvgComponent>();
+
+function getDynamicIcon(picked: string): SvgComponent {
+  const cached = iconCache.get(picked);
+  if (cached) return cached;
+
+  const DynamicIcon = dynamic< { width?: number; fill?: string } >(
+    () =>
+      import(`/public/img/icons/dynamics/${picked}.svg`).catch(() => ({
+        default: EmptySvg,
+      })),
+    { ssr: false, loading: () => <AssetLoading /> },
+  );
+
+  iconCache.set(picked, DynamicIcon);
+  return DynamicIcon;
+}
 
 interface props {
   picked: string;
@@ -23,19 +47,7 @@ export default function Icon({
   size = 20,
   onClick,
 }: props) {
-  const [SvgIcon, setSvgIcon] = useState<React.ElementType<{
-    width?: number;
-    fill?: string;
-  }> | null>(null);
-
-  useEffect(() => {
-    const Icon = dynamic(
-      () => import(`/public/img/icons/dynamics/${picked}.svg`),
-      { ssr: false, loading: () => <AssetLoading /> },
-    );
-    setSvgIcon(() => Icon);
-  }, [picked]);
-
+  const SvgIcon = getDynamicIcon(picked);
   const iconProps: { width?: number; fill?: string } = {};
 
   if (color) iconProps.fill = color;
@@ -43,13 +55,9 @@ export default function Icon({
 
   return (
     <i className="icon" onClick={onClick}>
-      {SvgIcon ? (
-        <Suspense fallback={<AssetLoading />}>
-          <SvgIcon {...iconProps} />
-        </Suspense>
-      ) : (
-        <AssetLoading />
-      )}
+      <Suspense fallback={<AssetLoading />}>
+        <SvgIcon {...iconProps} />
+      </Suspense>
     </i>
   );
 }

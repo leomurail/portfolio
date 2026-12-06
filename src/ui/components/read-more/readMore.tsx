@@ -1,5 +1,7 @@
+"use client";
+
 //npm
-import { useRef, useEffect, useState } from "react";
+import { useState } from "react";
 
 //styles
 import "./readMore.css";
@@ -10,28 +12,22 @@ interface props {
 }
 
 export default function ReadMore({ children, height }: props) {
-  const target = useRef<HTMLDivElement | null>(null);
   const [isReadMore, setIsReadMore] = useState(true);
   const labels = ["[Lire plus...]", "[Lire moins]"];
 
-  useEffect(() => {
-    const contentEl = target.current?.getElementsByClassName("content")[0];
-    const btnEl = target.current?.getElementsByTagName("button")[0];
-
-    if (contentEl && btnEl) {
-      btnEl.onclick = () => {
-        contentEl.classList.toggle("develop");
-        setIsReadMore((current) => !current);
-      };
-    }
-  }, []);
-
   return (
-    <div className="read-more" ref={target} style={{ height: height + "px" }}>
-      <div className="content" style={{ height: height + "px" }}>
+    <div className="read-more" style={{ height: height + "px" }}>
+      <div
+        className={`content${isReadMore ? "" : " develop"}`}
+        style={{ height: height + "px" }}
+      >
         {children}
       </div>
-      <button className="read-more-btn">
+      <button
+        type="button"
+        className="read-more-btn"
+        onClick={() => setIsReadMore((current) => !current)}
+      >
         {isReadMore ? labels[0] : labels[1]}
       </button>
     </div>

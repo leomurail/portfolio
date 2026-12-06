@@ -1,9 +1,6 @@
-//npm
-import Image from "next/image";
-
 //components
-import Tag from "../tags/tag";
 import Btn from "../btns/btn";
+import { sanitizeThumbnailPath, sanitizeUrl } from "@/lib/security/validation";
 
 //css
 import "./projectCard.css";
@@ -12,80 +9,89 @@ export interface props {
   portrait?: boolean;
   size?: "m" | "l";
   title?: string;
+  categoryName?: string;
   tags?: {
     name: string;
     slug: string;
   }[];
   thumbnail?: {
-    alt: string;
-    path: string;
-    width: number;
-    height: number;
-  };
-  href: string;
+    alt?: string | null;
+    path?: string | null;
+    width?: number | null;
+    height?: number | null;
+  } | null;
+  href?: string;
 }
 
-const imgVectorEye = "https://www.figma.com/api/mcp/asset/a1706090-2857-4d96-80a8-f0d2d92f8354";
+const EYE_ICON_SRC = "/img/icons/white/eye.svg";
 
 export default function ProjectCard({
   portrait = false,
   size,
-  title = "Country Visualizer",
-  tags = [
-    {
-      name: "No tag",
-      slug: "no-tag",
-    },
-  ],
-  thumbnail = {
-    path: "/img/thumbnails/country-visualizer.webp",
-    alt: "placeholder alt",
-    width: 360,
-    height: 300,
-  },
-  href = "https://leomurail.com",
+  title,
+  categoryName,
+  tags = [],
+  thumbnail,
+  href,
 }: props) {
-  const cssVar = {
-    "--background-card-image": "url(" + thumbnail.path + ")",
-  } as React.CSSProperties;
+  const safeThumbPath = sanitizeThumbnailPath(thumbnail?.path, "");
+  const safeHref = sanitizeUrl(href, "");
+  const displayTitle = title?.trim() || "Projet sans titre";
+  const cssVar = safeThumbPath
+    ? ({
+        "--background-card-image": `url("${safeThumbPath}")`,
+      } as React.CSSProperties)
+    : undefined;
 
-  const tagsEl = tags.map((param, index) => (
-    <li key={index} className="project-card-tag-item">
-      <div className="project-card-tag">
-        {param.name}
-      </div>
+  const validTags = (tags ?? []).filter((tag) => Boolean(tag?.name?.trim()));
+
+  const tagsEl = validTags.map((param, index) => (
+    <li key={param.slug || index} className="project-card-tag-item">
+      <div className="project-card-tag">{param.name}</div>
     </li>
   ));
 
+  const cardClassName = [
+    "project-card",
+    size ? `${size}-size` : "",
+    portrait ? "portrait" : "",
+    !safeThumbPath ? "no-thumbnail" : "",
+  ]
+    .filter(Boolean)
+    .join(" ");
+
   return (
-    <article
-      className={`project-card ${size}-size ${portrait ? "portrait" : ""}`}
-      style={cssVar}
-    >
+    <article className={cardClassName} style={cssVar}>
       {/* Blurred background with gradient */}
       <div className="project-card-bg">
-        <div className="project-card-bg-blur"></div>
+        {safeThumbPath && <div className="project-card-bg-blur"></div>}
         <div className="project-card-bg-gradient"></div>
       </div>
 
       <div className="project-card-content">
         <div className="project-card-info">
-          <h4 className="project-card-title">{title}</h4>
-          <ul className="project-card-tags-list">
-            {tagsEl}
-            <li className="project-card-tag-item">
-              <div className="project-card-tag">Professionnel</div>
-            </li>
-          </ul>
+          <h4 className="project-card-title">{displayTitle}</h4>
+          {(tagsEl.length > 0 || categoryName) && (
+            <ul className="project-card-tags-list">
+              {tagsEl}
+              {categoryName && (
+                <li className="project-card-tag-item">
+                  <div className="project-card-tag">{categoryName}</div>
+                </li>
+              )}
+            </ul>
+          )}
         </div>
-        <div className="project-card-action">
-          <Btn color="glass" path={href} className="project-card-btn">
-            <div className="project-card-btn-content">
-              <span>Voir</span>
-              <img src={imgVectorEye} alt="" className="project-card-btn-icon" />
-            </div>
-          </Btn>
-        </div>
+        {safeHref && (
+          <div className="project-card-action">
+            <Btn color="glass" path={safeHref} className="project-card-btn">
+              <span className="project-card-btn-content">
+                <span>Voir</span>
+                <img src={EYE_ICON_SRC} alt="" className="project-card-btn-icon" />
+              </span>
+            </Btn>
+          </div>
+        )}
       </div>
     </article>
   );

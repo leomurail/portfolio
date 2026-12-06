@@ -17,14 +17,17 @@ export const softSkills = [
 
 export const models = [
   {
+    path: "/glb/l-totem.glb",
     scale: new Vector3(2, 2, 2),
     position: new Vector3(-10, 0, 0),
   },
   {
+    path: "/glb/e-totem.glb",
     scale: new Vector3(2, 2, 2),
     position: new Vector3(0, 0, 0),
   },
   {
+    path: "/glb/o-totem.glb",
     scale: new Vector3(2, 2, 2),
     position: new Vector3(10, 0, 0),
   },

@@ -1,16 +1,24 @@
 "use client";
 
-export default function Error() {
+import Btn from "@/ui/components/btns/btn";
+
+export default function Error({ reset }: { reset?: () => void }) {
   return (
-    <div className="flex flex-col items-center justify-center min-h-screen text-center">
-      <h2 className="text-2xl font-bold mb-4">Erreur</h2>
-      <p className="mb-4">Une erreur inattendue s'est produite.</p>
-      <button
-        onClick={() => window.location.reload()}
-        className="text-blue-500 hover:underline"
-      >
-        Réessayer
-      </button>
-    </div>
+    <section className="public-status-page">
+      <h2>Une erreur est survenue</h2>
+      <p>Une erreur inattendue s&apos;est produite lors du chargement de cette page.</p>
+      <div className="public-status-actions">
+        <Btn
+          type="button"
+          color="blue"
+          onClick={() => (reset ? reset() : window.location.reload())}
+        >
+          Réessayer
+        </Btn>
+        <Btn path="/" color="dark-grey">
+          Retour à l&apos;accueil
+        </Btn>
+      </div>
+    </section>
   );
 }

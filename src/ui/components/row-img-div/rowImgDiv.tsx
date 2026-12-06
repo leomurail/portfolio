@@ -17,23 +17,33 @@ export default function RowImgDiv({
   path,
   reverse = false,
 }: props) {
-  const descEl = desc.split("\n\n").map((param, index) => (
-    <p key={index} className="text-row">
-      {param}
-    </p>
-  ));
+  const paragraphs = (desc ?? "")
+    .split(/\n\n+/)
+    .map((paragraph) => paragraph.trim())
+    .filter(Boolean);
+
   return (
-    <div className={"row-img-div " + (reverse && "reverse")}>
+    <div className={`row-img-div${reverse ? " reverse" : ""}`}>
       <div className="left">
-        <h3>{title}</h3>
-        <div>{descEl}</div>
+        {title && <h3>{title}</h3>}
+        {paragraphs.length > 0 && (
+          <div>
+            {paragraphs.map((param, index) => (
+              <p key={index} className="text-row">
+                {param}
+              </p>
+            ))}
+          </div>
+        )}
       </div>
-      <Image
-        src={path}
-        alt="image du portfolio de Léo Murail"
-        width={720}
-        height={720}
-      />
+      {path && (
+        <Image
+          src={path}
+          alt={title || "Image du portfolio de Léo Murail"}
+          width={720}
+          height={720}
+        />
+      )}
     </div>
   );
 }

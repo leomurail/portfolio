@@ -15,7 +15,7 @@ interface props {
 
 export default function SelectInput({ name, label, options }: props) {
   const optionsEl = options.map((param, index) => (
-    <option defaultChecked={index == 0} key={index} value={param.value}>
+    <option key={param.value || index} value={param.value}>
       {param.name}
     </option>
   ));
@@ -23,7 +23,7 @@ export default function SelectInput({ name, label, options }: props) {
   return (
     <div className="row select-input">
       <label htmlFor={name}>{label}</label>
-      <select name={name} id={name}>
+      <select name={name} id={name} defaultValue={options[0]?.value}>
         {optionsEl}
       </select>
       <Icon picked="arrow" size={20} />

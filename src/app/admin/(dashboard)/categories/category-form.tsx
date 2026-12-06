@@ -34,6 +34,9 @@ export function CategoryForm({ category }: CategoryFormProps) {
     if (result.success) {
       router.push("/admin/categories");
       router.refresh();
+    } else if (result.unauthorized) {
+      router.replace("/admin/login?reason=expired");
+      router.refresh();
     } else {
       setError(result.error || "Une erreur est survenue");
       setLoading(false);

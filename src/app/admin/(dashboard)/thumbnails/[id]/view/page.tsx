@@ -1,4 +1,5 @@
 import { ThumbnailActions } from "@/lib/actions/admin";
+import { requireAdminOrRedirect } from "@/lib/security/session";
 import { Button } from "@/ui/components/ui/button";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -10,14 +11,17 @@ import {
 } from "@/ui/components/ui/card";
 import Image from "next/image";
 
+export const dynamic = "force-dynamic";
+
 export default async function ViewThumbnailPage({
   params,
 }: {
   params: Promise<{ id: string }>;
 }) {
+  await requireAdminOrRedirect();
   const resolvedParams = await params;
-  const id = parseInt(resolvedParams.id);
-  if (isNaN(id)) return notFound();
+  const id = Number(resolvedParams.id);
+  if (!Number.isInteger(id) || id <= 0) return notFound();
 
   const thumbnail = await ThumbnailActions.getById(id);
   if (!thumbnail) return notFound();

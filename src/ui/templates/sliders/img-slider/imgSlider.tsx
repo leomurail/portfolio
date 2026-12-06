@@ -36,38 +36,45 @@ export default function Slider<T>({
   const dotsContainer = useRef<HTMLUListElement>(null);
 
   useEffect(() => {
-    if (gap && step && max && window.innerWidth < 430) {
+    if (gap && step && max > 0 && window.innerWidth < 430) {
       slides.current = countToArray(max, -step, gap);
       x.set(gap);
     }
   }, [gap, max, step, x]);
 
+  if (!max || max <= 0) {
+    return null;
+  }
+
   function slide(left: boolean = false) {
     if (left && index.current > 0) {
       index.current--;
-    } else if (max && !left && index.current < max - 1) {
+    } else if (max > 0 && !left && index.current < max - 1) {
       index.current++;
     }
 
     const dotList = dotsContainer.current?.getElementsByClassName("dot");
-    if (dotList) {
-      for (let dot of dotList) {
+    if (dotList && dotList.length > 0) {
+      for (const dot of dotList) {
         dot.classList.remove("current");
       }
 
-      dotList[index.current].classList.add("current");
+      dotList[index.current]?.classList.add("current");
     }
 
-    animate(
-      scope.current,
-      {
-        x: slides.current[index.current] + "px",
-      },
-      {
-        type: "tween",
-        duration: 0.3,
-      },
-    );
+    const targetX = slides.current[index.current];
+    if (scope.current && targetX !== undefined) {
+      animate(
+        scope.current,
+        {
+          x: targetX + "px",
+        },
+        {
+          type: "tween",
+          duration: 0.3,
+        },
+      );
+    }
   }
 
   function handlePan(info: PanInfo) {
@@ -80,24 +87,24 @@ export default function Slider<T>({
   }
 
   const dots = [];
-  if (max) {
-    for (let i = 0; i < max; i++) {
-      const dot = (
-        <li key={i} className={`dot ${i == 0 ? "current" : ""}`}></li>
-      );
-      dots.push(dot);
-    }
+  for (let i = 0; i < max; i++) {
+    const dot = (
+      <li key={i} className={`dot ${i === 0 ? "current" : ""}`}></li>
+    );
+    dots.push(dot);
   }
 
   return (
-    <div className={`slider ${className}`}>
+    <div className={`slider ${className ?? ""}`.trim()}>
       <div className="top">
-        <RoundBtn
-          icon="arrow"
-          size="m"
-          className="arrow left rotate-back"
-          onClick={() => slide(true)}
-        />
+        {max > 1 && (
+          <RoundBtn
+            icon="arrow"
+            size="m"
+            className="arrow left rotate-back"
+            onClick={() => slide(true)}
+          />
+        )}
         <div className="content">
           <motion.ul
             style={{ x }}
@@ -110,16 +117,20 @@ export default function Slider<T>({
             {children}
           </motion.ul>
         </div>
-        <RoundBtn
-          icon="arrow"
-          size="m"
-          className="arrow right"
-          onClick={() => slide()}
-        />
+        {max > 1 && (
+          <RoundBtn
+            icon="arrow"
+            size="m"
+            className="arrow right"
+            onClick={() => slide()}
+          />
+        )}
       </div>
-      <ul className="bottom" ref={dotsContainer}>
-        {dots}
-      </ul>
+      {max > 1 && (
+        <ul className="bottom" ref={dotsContainer}>
+          {dots}
+        </ul>
+      )}
     </div>
   );
 }

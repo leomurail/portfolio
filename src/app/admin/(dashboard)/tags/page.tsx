@@ -1,4 +1,5 @@
 import { TagActions } from "@/lib/actions/admin";
+import { requireAdminOrRedirect } from "@/lib/security/session";
 import { Button } from "@/ui/components/ui/button";
 import {
   Table,
@@ -14,6 +15,7 @@ import Link from "next/link";
 export const dynamic = "force-dynamic";
 
 export default async function AdminTagsPage() {
+  await requireAdminOrRedirect();
   const tags = await TagActions.getAll();
 
   return (

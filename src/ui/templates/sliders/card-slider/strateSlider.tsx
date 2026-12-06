@@ -1,7 +1,7 @@
 "use client";
 
 //npm
-import { useRef } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 
 //components
 import RoundBtn from "@/ui/components/btns/roundBtn";
@@ -15,56 +15,55 @@ interface Props {
 }
 
 export default function StrateSlider({ step, children }: Props) {
-  const slideLength = useRef(0);
+  const sliderRef = useRef<HTMLDivElement>(null);
+  const childCount = React.Children.count(children);
+  const [canScrollLeft, setCanScrollLeft] = useState(false);
+  const [canScrollRight, setCanScrollRight] = useState(childCount > 1);
 
-  function handleScroll(event: React.UIEvent<HTMLDivElement, UIEvent>) {
-    const sliderContent = event.target as HTMLElement;
-    slideLength.current = sliderContent.scrollLeft;
+  const updateScrollState = useCallback(() => {
+    const el = sliderRef.current;
+    if (!el) return;
+    const maxScroll = Math.max(0, el.scrollWidth - el.clientWidth);
+    setCanScrollLeft(el.scrollLeft > 4);
+    setCanScrollRight(maxScroll > 4 && el.scrollLeft < maxScroll - 4);
+  }, []);
+
+  useEffect(() => {
+    updateScrollState();
+    const el = sliderRef.current;
+    if (!el) return;
+
+    const observer = new ResizeObserver(() => {
+      updateScrollState();
+    });
+    observer.observe(el);
+    window.addEventListener("resize", updateScrollState);
+
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("resize", updateScrollState);
+    };
+  }, [updateScrollState, childCount]);
+
+  if (childCount === 0) {
+    return null;
   }
 
-  function handleArrowClick(
-    event: React.MouseEvent<Element, MouseEvent>,
-    right = true,
-  ) {
-    const clickedElement = event.target as HTMLElement;
-    const sliderContent = clickedElement
-      .closest(".card-slider")
-      ?.getElementsByClassName("slider-content")[0];
-    if (right) {
-    } else {
-      sliderContent;
-    }
+  function handleArrowClick(right = true) {
+    const el = sliderRef.current;
+    if (!el) return;
 
-    const sliderContentWidth: {
-      default: number;
-      phone: null | number;
-    } = {
-      default: sliderContent?.clientWidth || step,
-      phone: null,
-    };
+    const firstCard = el.querySelector<HTMLElement>(".project-card");
+    const cardWidth = firstCard ? firstCard.offsetWidth + 20 : step;
+    const delta = Math.max(cardWidth, el.clientWidth * 0.65);
 
-    if (window.innerWidth <= 430) {
-      const numberOfCard =
-        sliderContent?.getElementsByClassName("project-card").length;
-      if (numberOfCard) {
-        sliderContentWidth.phone =
-          sliderContentWidth.default -
-          (sliderContentWidth.default % numberOfCard);
-        console.log(
-          sliderContentWidth.default % numberOfCard,
-          sliderContentWidth.default,
-        );
-      }
-    }
+    const maxScroll = Math.max(0, el.scrollWidth - el.clientWidth);
+    const nextOffset = right
+      ? Math.min(maxScroll, el.scrollLeft + delta)
+      : Math.max(0, el.scrollLeft - delta);
 
-    const finalWidth = sliderContentWidth.phone || sliderContentWidth.default;
-
-    slideLength.current = right
-      ? slideLength.current + finalWidth
-      : slideLength.current - finalWidth;
-
-    sliderContent?.scrollTo({
-      left: slideLength.current,
+    el.scrollTo({
+      left: nextOffset,
       behavior: "smooth",
     });
   }
@@ -74,15 +73,23 @@ export default function StrateSlider({ step, children }: Props) {
       <RoundBtn
         icon="arrow"
         size="m"
-        onClick={(event) => handleArrowClick(event, false)}
+        display={canScrollLeft}
+        className="slider-arrow-prev"
+        onClick={() => handleArrowClick(false)}
       />
-      <div className="slider-content" onScroll={(event) => handleScroll(event)}>
+      <div
+        ref={sliderRef}
+        className="slider-content"
+        onScroll={updateScrollState}
+      >
         {children}
       </div>
       <RoundBtn
         icon="arrow"
         size="m"
-        onClick={(event) => handleArrowClick(event)}
+        display={canScrollRight}
+        className="slider-arrow-next"
+        onClick={() => handleArrowClick(true)}
       />
     </div>
   );

@@ -1,15 +1,19 @@
 import { CategoryActions } from "@/lib/actions/admin";
+import { requireAdminOrRedirect } from "@/lib/security/session";
 import { CategoryForm } from "../category-form";
 import { notFound } from "next/navigation";
+
+export const dynamic = "force-dynamic";
 
 export default async function EditCategoryPage({
   params,
 }: {
   params: Promise<{ id: string }>;
 }) {
+  await requireAdminOrRedirect();
   const resolvedParams = await params;
-  const id = parseInt(resolvedParams.id);
-  if (isNaN(id)) return notFound();
+  const id = Number(resolvedParams.id);
+  if (!Number.isInteger(id) || id <= 0) return notFound();
 
   const category = await CategoryActions.getById(id);
   if (!category) return notFound();

@@ -21,9 +21,9 @@
   background-color: var(--white-color);
 }
 
-#contact form .btn div.content,
-#contact form .btn div.content i svg,
-#contact form .btn div.content i {
+#contact form .btn .btn-content,
+#contact form .btn .btn-content i svg,
+#contact form .btn .btn-content i {
   color: var(--purple-color) !important;
 }
 

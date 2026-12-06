@@ -52,7 +52,8 @@
     background-color: hsl(var(--background)) !important;
     align-items: stretch !important;
     display: block !important;
-    overflow: hidden;
+    overflow-x: hidden;
+    overflow-y: auto;
   }
 
   /* KILL ALL GLOBAL.CSS POLLUTION FOR ADMIN */
@@ -106,9 +107,25 @@
   }
 
   /* Specific Shadcn Input */
+  .admin-root input.w-full,
+  .admin-root input.flex.h-9,
   .admin-root input.flex.h-10 {
     width: 100% !important;
+  }
+
+  .admin-root input.flex.h-10 {
     height: 2.5rem !important;
+  }
+
+  .admin-root input.pr-10 {
+    padding-right: 2.5rem !important;
+  }
+
+  .admin-root button.bg-transparent {
+    background-color: transparent !important;
+    background-image: none !important;
+    border: none !important;
+    box-shadow: none !important;
   }
 
   /* REMOVE GRAY BAR & INSET STYLES */

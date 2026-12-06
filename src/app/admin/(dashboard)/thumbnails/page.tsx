@@ -1,4 +1,5 @@
 import { ThumbnailActions } from "@/lib/actions/admin";
+import { requireAdminOrRedirect } from "@/lib/security/session";
 import { Button } from "@/ui/components/ui/button";
 import {
   Table,
@@ -15,6 +16,7 @@ import Image from "next/image";
 export const dynamic = "force-dynamic";
 
 export default async function AdminThumbnailsPage() {
+  await requireAdminOrRedirect();
   const thumbnails = await ThumbnailActions.getAll();
 
   return (

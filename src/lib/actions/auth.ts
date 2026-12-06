@@ -1,61 +1,41 @@
 "use server";
 
-import { cookies } from "next/headers";
-import { SignJWT, jwtVerify } from "jose";
+import {
+  type AuthActionResult,
+  authenticateAdminAccount,
+  logoutAdminAccount,
+  setupInitialAdminAccount,
+} from "@/lib/services/admin-auth.service";
 
-const secretKey =
-  process.env.JWT_SECRET || "default_secret_for_local_dev_only_change_in_prod";
-const encodedKey = new TextEncoder().encode(secretKey);
-
-export async function createSession(userId: string) {
-  const expiresAt = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000);
-  const session = await new SignJWT({ userId, role: "admin" })
-    .setProtectedHeader({ alg: "HS256" })
-    .setIssuedAt()
-    .setExpirationTime("7d")
-    .sign(encodedKey);
-
-  const cookieStore = await cookies();
-  cookieStore.set("admin_token", session, {
-    httpOnly: true,
-    secure: process.env.NODE_ENV === "production",
-    expires: expiresAt,
-    sameSite: "lax",
-    path: "/admin",
+/**
+ * Public Server Action: authenticates an existing admin user stored in MySQL.
+ * Internal session issuance (issueAdminSession) is strictly isolated in server-only modules
+ * and is never exposed as a Server Action.
+ */
+export async function login(formData: FormData): Promise<AuthActionResult> {
+  return await authenticateAdminAccount({
+    username: formData.get("username"),
+    password: formData.get("password"),
   });
 }
 
-export async function requireAuth() {
-  const cookieStore = await cookies();
-  const session = cookieStore.get("admin_token")?.value;
-
-  if (!session) {
-    throw new Error("Unauthorized");
-  }
-
-  try {
-    const { payload } = await jwtVerify(session, encodedKey, {
-      algorithms: ["HS256"],
-    });
-    return payload;
-  } catch (error) {
-    throw new Error("Unauthorized");
-  }
+/**
+ * Public Server Action: one-time initial admin creation.
+ * Permanently locked at both service and database levels once an admin exists.
+ */
+export async function setupAdmin(
+  formData: FormData,
+): Promise<AuthActionResult> {
+  return await setupInitialAdminAccount({
+    username: formData.get("username"),
+    password: formData.get("password"),
+    confirmPassword: formData.get("confirmPassword"),
+  });
 }
 
-export async function login(formData: FormData) {
-  const password = formData.get("password") as string;
-  const validPassword = process.env.ADMIN_PASSWORD || "admin";
-
-  if (password === validPassword) {
-    await createSession("admin_user");
-    return { success: true };
-  }
-
-  return { success: false, error: "Mot de passe incorrect" };
-}
-
-export async function logout() {
-  const cookieStore = await cookies();
-  cookieStore.delete("admin_token");
+/**
+ * Public Server Action: revokes the active session on the server and clears the HttpOnly cookie.
+ */
+export async function logout(): Promise<void> {
+  await logoutAdminAccount();
 }

@@ -3,12 +3,13 @@ export type Project = {
   color: string;
   title: string;
   category: string;
-  thumbnail: {
+  categoryName?: string;
+  thumbnail?: {
     path: string;
     alt: string;
     width: number;
     height: number;
-  };
+  } | null;
   tags: {
     name: string;
     slug: string;

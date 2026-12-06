@@ -39,7 +39,7 @@ export const socialMedias = [
     },
     children: (
       <Image
-        src="img/icons/white/instagram.svg"
+        src="/img/icons/white/instagram.svg"
         alt="icône de l'instagram @leomurail de Léo Murail depuis son portfolio"
         width={25}
         height={25}
@@ -53,7 +53,7 @@ export const socialMedias = [
     },
     children: (
       <Image
-        src="img/icons/white/linkedin.svg"
+        src="/img/icons/white/linkedin.svg"
         alt="icône du linedkin @leomurail de Léo Murail depuis son portfolio"
         width={25}
         height={25}

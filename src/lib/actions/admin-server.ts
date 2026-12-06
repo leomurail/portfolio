@@ -1,219 +1,226 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { requireAuth } from "./auth";
-import { z } from "zod";
-import { CategoryRepository } from "@/repositories/category.repository";
-import { TagRepository } from "@/repositories/tag.repository";
-import { ThumbnailRepository } from "@/repositories/thumbnail.repository";
-import { ProjectRepository } from "@/repositories/project.repository";
+import {
+  UnauthorizedError,
+  requireAdminSession,
+} from "@/lib/security/session";
+import {
+  AdminCategoryService,
+  AdminProjectService,
+  AdminTagService,
+  AdminThumbnailService,
+  type CrudActionResult,
+} from "@/lib/services/admin-crud.service";
 
-// SCHEMAS
-const CategorySchema = z.object({
-  name: z.string().min(1),
-  slug: z.string().min(1),
-  color: z.string().min(1),
-});
+function handleActionError(
+  error: unknown,
+  fallbackMessage: string,
+): CrudActionResult {
+  if (error instanceof UnauthorizedError) {
+    return {
+      success: false,
+      unauthorized: true,
+      error: "Session expirée. Veuillez vous reconnecter.",
+    };
+  }
+  return {
+    success: false,
+    error: fallbackMessage,
+  };
+}
 
-const TagSchema = z.object({
-  name: z.string().min(1),
-  slug: z.string().min(1),
-});
+// ==========================================
+// CATEGORY ACTIONS (ALL AUTHENTICATED SERVER-SIDE)
+// ==========================================
 
-const ThumbnailSchema = z.object({
-  path: z.string().min(1),
-  alt: z.string().min(1),
-  width: z.coerce.number().min(1),
-  height: z.coerce.number().min(1),
-});
-
-const ProjectSchema = z.object({
-  name: z.string().min(1),
-  slug: z.string().min(1),
-  url: z.string(),
-  desc: z.string(),
-  category_id: z.coerce.number().min(1),
-  thumbnail_id: z.coerce.number().min(1),
-});
-
-// CATEGORY ACTIONS
 export async function categoryGetAll() {
-  return await CategoryRepository.getAll();
+  const admin = await requireAdminSession();
+  return await AdminCategoryService.list(admin);
 }
 
 export async function categoryGetById(id: number) {
-  return await CategoryRepository.getById(id);
+  const admin = await requireAdminSession();
+  return await AdminCategoryService.getById(admin, id);
 }
 
-export async function categoryDelete(id: number) {
+export async function categoryDelete(id: number): Promise<CrudActionResult> {
   try {
-    await requireAuth();
-    await CategoryRepository.delete(id);
-    revalidatePath("/admin/categories");
-    return { success: true };
-  } catch {
-    return {
-      success: false,
-      error: "Erreur, la catégorie est peut-être liée à un projet.",
-    };
-  }
-}
-
-export async function categorySave(formData: FormData, id?: number) {
-  try {
-    await requireAuth();
-    const parsed = CategorySchema.parse({
-      name: formData.get("name"),
-      slug: formData.get("slug"),
-      color: formData.get("color"),
-    });
-
-    if (id) {
-      await CategoryRepository.update(id, parsed);
-    } else {
-      await CategoryRepository.create(parsed);
+    const admin = await requireAdminSession();
+    const result = await AdminCategoryService.delete(admin, id);
+    if (result.success) {
+      revalidatePath("/admin/categories");
+      revalidatePath("/projects");
+      revalidatePath("/");
     }
-    revalidatePath("/admin/categories");
-    return { success: true };
-  } catch {
-    return { success: false, error: "Erreur lors de la sauvegarde." };
+    return result;
+  } catch (error) {
+    return handleActionError(
+      error,
+      "Erreur, la catégorie est peut-être liée à un projet.",
+    );
   }
 }
 
-// TAG ACTIONS
+export async function categorySave(
+  formData: FormData,
+  id?: number,
+): Promise<CrudActionResult> {
+  try {
+    const admin = await requireAdminSession();
+    const result = await AdminCategoryService.save(admin, formData, id);
+    if (result.success) {
+      revalidatePath("/admin/categories");
+      revalidatePath("/projects");
+      revalidatePath("/");
+    }
+    return result;
+  } catch (error) {
+    return handleActionError(error, "Erreur lors de la sauvegarde.");
+  }
+}
+
+// ==========================================
+// TAG ACTIONS (ALL AUTHENTICATED SERVER-SIDE)
+// ==========================================
+
 export async function tagGetAll() {
-  return await TagRepository.getAll();
+  const admin = await requireAdminSession();
+  return await AdminTagService.list(admin);
 }
 
 export async function tagGetById(id: number) {
-  return await TagRepository.getById(id);
+  const admin = await requireAdminSession();
+  return await AdminTagService.getById(admin, id);
 }
 
-export async function tagDelete(id: number) {
+export async function tagDelete(id: number): Promise<CrudActionResult> {
   try {
-    await requireAuth();
-    await TagRepository.delete(id);
-    revalidatePath("/admin/tags");
-    return { success: true };
-  } catch {
-    return {
-      success: false,
-      error: "Erreur, le tag est peut-être lié à un projet.",
-    };
-  }
-}
-
-export async function tagSave(formData: FormData, id?: number) {
-  try {
-    await requireAuth();
-    const parsed = TagSchema.parse({
-      name: formData.get("name"),
-      slug: formData.get("slug"),
-    });
-
-    if (id) {
-      await TagRepository.update(id, parsed);
-    } else {
-      await TagRepository.create(parsed);
+    const admin = await requireAdminSession();
+    const result = await AdminTagService.delete(admin, id);
+    if (result.success) {
+      revalidatePath("/admin/tags");
+      revalidatePath("/projects");
     }
-    revalidatePath("/admin/tags");
-    return { success: true };
-  } catch {
-    return { success: false, error: "Erreur lors de la sauvegarde." };
+    return result;
+  } catch (error) {
+    return handleActionError(
+      error,
+      "Erreur, le tag est peut-être lié à un projet.",
+    );
   }
 }
 
-// THUMBNAIL ACTIONS
+export async function tagSave(
+  formData: FormData,
+  id?: number,
+): Promise<CrudActionResult> {
+  try {
+    const admin = await requireAdminSession();
+    const result = await AdminTagService.save(admin, formData, id);
+    if (result.success) {
+      revalidatePath("/admin/tags");
+      revalidatePath("/projects");
+    }
+    return result;
+  } catch (error) {
+    return handleActionError(error, "Erreur lors de la sauvegarde.");
+  }
+}
+
+// ==========================================
+// THUMBNAIL ACTIONS (ALL AUTHENTICATED SERVER-SIDE)
+// ==========================================
+
 export async function thumbnailGetAll() {
-  return await ThumbnailRepository.getAll();
+  const admin = await requireAdminSession();
+  return await AdminThumbnailService.list(admin);
 }
 
 export async function thumbnailGetById(id: number) {
-  return await ThumbnailRepository.getById(id);
+  const admin = await requireAdminSession();
+  return await AdminThumbnailService.getById(admin, id);
 }
 
-export async function thumbnailDelete(id: number) {
+export async function thumbnailDelete(id: number): Promise<CrudActionResult> {
   try {
-    await requireAuth();
-    await ThumbnailRepository.delete(id);
-    revalidatePath("/admin/thumbnails");
-    return { success: true };
-  } catch {
-    return {
-      success: false,
-      error: "Erreur, la miniature est liée à un projet.",
-    };
-  }
-}
-
-export async function thumbnailSave(formData: FormData, id?: number) {
-  try {
-    await requireAuth();
-    const parsed = ThumbnailSchema.parse({
-      path: formData.get("path"),
-      alt: formData.get("alt"),
-      width: formData.get("width"),
-      height: formData.get("height"),
-    });
-
-    if (id) {
-      await ThumbnailRepository.update(id, parsed);
-    } else {
-      await ThumbnailRepository.create(parsed);
+    const admin = await requireAdminSession();
+    const result = await AdminThumbnailService.delete(admin, id);
+    if (result.success) {
+      revalidatePath("/admin/thumbnails");
+      revalidatePath("/projects");
+      revalidatePath("/");
     }
-    revalidatePath("/admin/thumbnails");
-    return { success: true };
-  } catch {
-    return { success: false, error: "Erreur lors de la sauvegarde." };
+    return result;
+  } catch (error) {
+    return handleActionError(
+      error,
+      "Erreur, la miniature est liée à un projet.",
+    );
   }
 }
 
-// PROJECT ACTIONS
+export async function thumbnailSave(
+  formData: FormData,
+  id?: number,
+): Promise<CrudActionResult> {
+  try {
+    const admin = await requireAdminSession();
+    const result = await AdminThumbnailService.save(admin, formData, id);
+    if (result.success) {
+      revalidatePath("/admin/thumbnails");
+      revalidatePath("/projects");
+      revalidatePath("/");
+    }
+    return result;
+  } catch (error) {
+    return handleActionError(error, "Erreur lors de la sauvegarde.");
+  }
+}
+
+// ==========================================
+// PROJECT ACTIONS (ALL AUTHENTICATED SERVER-SIDE)
+// ==========================================
+
 export async function projectGetAll() {
-  return await ProjectRepository.getAll();
+  const admin = await requireAdminSession();
+  return await AdminProjectService.list(admin);
 }
 
 export async function projectGetById(id: number) {
-  return await ProjectRepository.getById(id);
+  const admin = await requireAdminSession();
+  return await AdminProjectService.getById(admin, id);
 }
 
-export async function projectSave(formData: FormData, id?: number) {
+export async function projectSave(
+  formData: FormData,
+  id?: number,
+): Promise<CrudActionResult> {
   try {
-    await requireAuth();
-    const parsed = ProjectSchema.parse({
-      name: formData.get("name"),
-      slug: formData.get("slug"),
-      url: formData.get("url"),
-      desc: formData.get("desc"),
-      category_id: formData.get("category_id"),
-      thumbnail_id: formData.get("thumbnail_id"),
-    });
-
-    const tags = formData.getAll("tags") as string[];
-    const tagIds = tags.map((t) => parseInt(t)).filter((t) => !isNaN(t));
-
-    if (id) {
-      await ProjectRepository.update(id, parsed, tagIds);
-    } else {
-      await ProjectRepository.create(parsed, tagIds);
+    const admin = await requireAdminSession();
+    const result = await AdminProjectService.save(admin, formData, id);
+    if (result.success) {
+      revalidatePath("/admin/projects");
+      revalidatePath("/projects");
+      revalidatePath("/");
     }
-
-    revalidatePath("/admin/projects");
-    return { success: true };
+    return result;
   } catch (error) {
-    console.error(error);
-    return { success: false, error: "Erreur lors de la sauvegarde." };
+    return handleActionError(error, "Erreur lors de la sauvegarde.");
   }
 }
 
-export async function projectDelete(id: number) {
+export async function projectDelete(id: number): Promise<CrudActionResult> {
   try {
-    await requireAuth();
-    await ProjectRepository.delete(id);
-    revalidatePath("/admin/projects");
-    return { success: true };
+    const admin = await requireAdminSession();
+    const result = await AdminProjectService.delete(admin, id);
+    if (result.success) {
+      revalidatePath("/admin/projects");
+      revalidatePath("/projects");
+      revalidatePath("/");
+    }
+    return result;
   } catch (error) {
-    console.error(error);
-    return { success: false, error: "Erreur lors de la suppression." };
+    return handleActionError(error, "Erreur lors de la suppression.");
   }
 }
