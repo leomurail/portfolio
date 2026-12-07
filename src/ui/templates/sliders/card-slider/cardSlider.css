@@ -1,12 +1,13 @@
 .card-slider {
   display: flex;
-  align-items: center;
+  flex-direction: column;
   width: 100%;
   position: relative;
 }
 
 .card-slider .slider-content {
   display: flex;
+  flex-wrap: nowrap;
   width: 100%;
   overflow-x: auto;
   overflow-y: hidden;
@@ -23,46 +24,59 @@
 }
 
 .card-slider .slider-content .project-card {
-  flex: 0 0 calc((100% - (2 * var(--s-size))) / 3);
-  min-width: 310px;
+  flex: 0 0 500px;
+  width: 500px;
   scroll-snap-align: start;
 }
 
+.card-slider .slider-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+  width: 100%;
+  margin-top: 20px;
+}
+
+.card-slider .slider-footer-action {
+  display: flex;
+  align-items: center;
+}
+
+.card-slider .slider-controls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-left: auto;
+}
+
 .card-slider .round-btn {
-  position: absolute;
-  z-index: 4;
+  position: static;
   cursor: pointer;
-  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
 }
 
 .card-slider .slider-arrow-prev {
-  left: -20px;
   transform: rotate(180deg);
 }
 
-.card-slider .slider-arrow-next {
-  right: -20px;
+.card-slider .round-btn.is-disabled {
+  opacity: 0.3;
+  cursor: not-allowed;
+  pointer-events: none;
 }
 
 @media (max-width: 1024px) {
   .card-slider .slider-content .project-card {
-    flex: 0 0 calc((100% - var(--s-size)) / 2);
-    min-width: 280px;
-  }
-
-  .card-slider .slider-arrow-prev {
-    left: 8px;
-  }
-
-  .card-slider .slider-arrow-next {
-    right: 8px;
+    flex: 0 0 380px;
+    width: 380px;
   }
 }
 
 @media (max-width: 640px) {
   .card-slider .slider-content .project-card {
     flex: 0 0 85%;
-    min-width: 250px;
+    width: 85%;
+    min-width: 260px;
   }
 }
 

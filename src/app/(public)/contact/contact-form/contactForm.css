@@ -1,36 +1,116 @@
-#contact form .flex-row {
-  display: grid;
-  gap: var(--s-size);
-  grid-template-columns: 1fr 1fr;
+.contact-form-col {
+  padding-left: 72px;
+  border-left: 1px solid #262626;
 }
 
-#contact form {
-  display: block;
-}
-
-#contact form .flex-row div.row {
+.contact-form {
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
   width: 100%;
-  min-width: 250px;
 }
 
-#contact form .btn:after {
-  background-color: var(--purple-color);
+.contact-row-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 32px;
 }
 
-#contact form .btn {
-  background-color: var(--white-color);
+.contact-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  width: 100%;
+  margin-bottom: 0;
 }
 
-#contact form .btn .btn-content,
-#contact form .btn .btn-content i svg,
-#contact form .btn .btn-content i {
-  color: var(--purple-color) !important;
+.contact-field-label {
+  font-family: var(--font-main);
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--white-color);
 }
 
-/*—————————————————RESPONSIVE——————————————————-*/
+.contact-input,
+.contact-select,
+.contact-textarea {
+  width: 100%;
+  padding: 20px 20px 15px;
+  font-family: var(--font-main);
+  font-size: 16px;
+  color: var(--white-color);
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid var(--white-color);
+  border-radius: 0;
+  outline: none;
+  resize: none;
+}
+
+.contact-input::placeholder,
+.contact-textarea::placeholder {
+  color: rgba(255, 255, 255, 0.55);
+}
+
+.contact-input:focus,
+.contact-select:focus,
+.contact-textarea:focus {
+  border-bottom: 2px solid var(--light-blue-color);
+}
+
+.contact-input:focus-visible,
+.contact-select:focus-visible,
+.contact-textarea:focus-visible,
+.contact-submit-btn:focus-visible {
+  outline: 2px solid var(--light-blue-color);
+  outline-offset: 2px;
+}
+
+.contact-select {
+  appearance: none;
+  -webkit-appearance: none;
+  background-color: transparent;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23FFFFFF' stroke-width='2' stroke-linecap='square'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 16px center;
+  padding-right: 44px;
+  cursor: pointer;
+}
+
+.contact-select option {
+  background-color: var(--very-dark-grey-color);
+  color: var(--white-color);
+}
+
+.contact-submit-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding-top: 12px;
+}
+
+.contact-submit-btn {
+  width: 100%;
+}
+
+.contact-reassurance {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--grey-color);
+}
 
 @media (max-width: 1024px) {
-  #contact form .flex-row {
+  .contact-form-col {
+    padding-left: 0;
+    border-left: none;
+    padding-top: 40px;
+    border-top: 1px solid #262626;
+  }
+}
+
+@media (max-width: 640px) {
+  .contact-row-2 {
     grid-template-columns: 1fr;
   }
 }

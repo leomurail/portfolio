@@ -39,7 +39,7 @@
 
 #journey-content .all-dates {
   width: 100vw;
-  padding-left: var(--l-size);
+  padding-left: 0;
 }
 
 #journey-content .all-dates .scroll-container {
@@ -48,6 +48,8 @@
   width: max-content;
   align-items: flex-end;
   height: 500px;
+  padding-left: max(40px, calc((100vw - 1200px) / 2 + 40px));
+  padding-right: max(40px, calc((100vw - 1200px) / 2 + 40px));
 }
 
 #journey-content .clock-wrapper {
@@ -67,6 +69,7 @@
   #journey-content .all-dates .scroll-container {
     height: 400px;
     gap: 0;
+    padding-inline: var(--m-size);
   }
 }
 
@@ -88,5 +91,6 @@
   #journey-content .all-dates .scroll-container {
     height: 320px;
     gap: 0;
+    padding-inline: var(--s-size);
   }
   }

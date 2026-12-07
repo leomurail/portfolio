@@ -1,151 +1,161 @@
 "use client";
 
-// npm
-import { useRef, Suspense, useState, useEffect } from "react";
-import { MotionValue } from "motion";
-import { motion, useScroll, useTransform } from "motion/react";
+import { Suspense, useState, useEffect, useRef, useCallback } from "react";
+import { useScroll, useMotionValueEvent } from "motion/react";
 import { Canvas } from "@react-three/fiber";
-import { Environment, ContactShadows } from "@react-three/drei";
+import { Environment } from "@react-three/drei";
 import { EffectComposer, Bloom } from "@react-three/postprocessing";
 
-// components
 import Star from "./star";
 import LoaderThree from "@/ui/components/3D/loader/loaderThree";
+import {
+  SceneLoadingOverlay,
+  SceneReadySignal,
+} from "@/ui/components/3D/loader/sceneLoadingOverlay";
 import ThreeErrorBoundary from "@/ui/components/3D/error-boundary/threeErrorBoundary";
-
-// constants
 import { PROCESS_STEPS } from "./constants";
 
-// styles
 import "./workProcessPart.css";
 
-interface CardProps {
-  step: typeof PROCESS_STEPS[0];
-  index: number;
-  total: number;
-  scrollYProgress: MotionValue<number>;
-  isMobile: boolean;
-}
-
-function ProcessCard({ step, index, total, scrollYProgress, isMobile }: CardProps) {
-  const stepSize = 1 / (total + 1);
-  const start = index * stepSize;
-  const nextStepStart = (index + 1) * stepSize;
-  
-  const yScroll = useTransform(scrollYProgress, [start, start + stepSize * 0.5], [100, 0]);
-  const opacityScroll = useTransform(scrollYProgress, [start, start + stepSize * 0.5], [0, 1]);
-  
-  const scale = useTransform(scrollYProgress, [nextStepStart, 1], [1, 0.85]);
-  const filter = useTransform(scrollYProgress, [nextStepStart, 1], ["brightness(1)", "brightness(0.3)"]);
-
-  const mobileVariants = {
-    hidden: { opacity: 0, y: 50 },
-    visible: { 
-      opacity: 1, 
-      y: 0,
-      transition: { 
-        duration: 0.6, 
-        ease: "easeOut" as const,
-        delay: 0.1 
-      } 
-    }
-  };
-
-  return (
-    <motion.div
-      className="process-card"
-      style={!isMobile ? {
-        y: yScroll,
-        opacity: opacityScroll,
-        scale,
-        filter,
-        top: `${index * 25}px`,
-        zIndex: index + 1,
-      } : {}}
-      variants={isMobile ? mobileVariants : undefined}
-      initial={isMobile ? "hidden" : undefined}
-      whileInView={isMobile ? "visible" : undefined}
-      viewport={isMobile ? { once: true, amount: 0.2 } : undefined}
-    >
-      <h3>{step.title}</h3>
-      <div className="main-text">
-        <p>{step.description}</p>
-      </div>
-      <div className="ai-section">
-        <span className="ai-tag">{step.aiTag}</span>
-        <p className="ai-text">{step.aiText}</p>
-      </div>
-    </motion.div>
-  );
-}
-
 export default function WorkProcessPart() {
-  const containerRef = useRef<HTMLDivElement>(null);
+  const sectionRef = useRef<HTMLElement>(null);
+  const [activeStep, setActiveStep] = useState(0);
   const [isMounted, setIsMounted] = useState(false);
   const [isMobile, setIsMobile] = useState(false);
-  
+  const [isSceneReady, setIsSceneReady] = useState(false);
+  const handleSceneReady = useCallback(() => setIsSceneReady(true), []);
+
   useEffect(() => {
     setIsMounted(true);
     const handleResize = () => {
       setIsMobile(window.innerWidth <= 1024);
     };
-    
+
     handleResize();
     window.addEventListener("resize", handleResize);
     return () => window.removeEventListener("resize", handleResize);
   }, []);
-  
+
   const { scrollYProgress } = useScroll({
-    target: containerRef,
+    target: sectionRef,
     offset: ["start start", "end end"],
   });
 
+  useMotionValueEvent(scrollYProgress, "change", (latest) => {
+    if (isMobile) return;
+    const clamped = Math.min(1, Math.max(0, latest));
+    const nextIdx = Math.min(
+      PROCESS_STEPS.length - 1,
+      Math.floor(clamped * PROCESS_STEPS.length),
+    );
+    setActiveStep((prev) => (prev === nextIdx ? prev : nextIdx));
+  });
+
+  function handleStepClick(index: number) {
+    if (isMobile || !sectionRef.current) {
+      setActiveStep(index);
+      return;
+    }
+
+    const rect = sectionRef.current.getBoundingClientRect();
+    const sectionTop = window.scrollY + rect.top;
+    const scrollableDistance = Math.max(
+      1,
+      sectionRef.current.offsetHeight - window.innerHeight,
+    );
+    const targetProgress = (index + 0.25) / PROCESS_STEPS.length;
+    window.scrollTo({
+      top: sectionTop + scrollableDistance * targetProgress,
+      behavior: "smooth",
+    });
+  }
+
+  const currentLabel = String(activeStep + 1).padStart(2, "0");
+  const totalLabel = String(PROCESS_STEPS.length).padStart(2, "0");
+
   return (
-    <section id="work-process-part" className="no-max-width" ref={containerRef}>
-      {/* 
-         On crée un wrapper sticky qui contient tout (3D + Cartes).
-         Ce wrapper reste en haut pendant les 400vh de scroll.
-      */}
-      <div className="sticky-wrapper">
+    <section
+      id="work-process-part"
+      className="no-max-width"
+      ref={sectionRef}
+    >
+      <div className="process-sticky">
         <div className="container">
-          <div className="process-info">
-            <h2 className="section-title">
-              Mon process de travail
-            </h2>
-            <div className="cards-container">
-              {PROCESS_STEPS.map((step, index) => (
-                <ProcessCard
-                  key={step.id}
-                  step={step}
-                  index={index}
-                  total={PROCESS_STEPS.length}
-                  scrollYProgress={scrollYProgress}
-                  isMobile={isMobile}
-                />
-              ))}
+          <div className="process-head">
+            <h2>Mon process de travail</h2>
+            <div className="process-counter" aria-live="polite">
+              <span>{currentLabel}</span> / {totalLabel}
             </div>
           </div>
 
-          {!isMobile && (
-            <div className="canvas-wrapper">
-              {isMounted && (
-                <ThreeErrorBoundary fallback={null}>
-                  <Canvas className="star-canvas-full">
-                    <Suspense fallback={<LoaderThree />}>
-                      <Star scrollYProgress={scrollYProgress} />
-                      <ambientLight intensity={0.5} />
-                      <spotLight position={[10, 10, 10]} angle={0.15} penumbra={1} intensity={2} />
-                      <Environment preset="city" />
-                      <ContactShadows position={[0, -2.5, 0]} opacity={0.4} scale={10} blur={2.5} far={4} />
-                      <EffectComposer>
-                        <Bloom luminanceThreshold={0.2} mipmapBlur intensity={1.5} radius={0.4} />
-                      </EffectComposer>
-                    </Suspense>
-                  </Canvas>
-                </ThreeErrorBoundary>
-              )}
+          <div className="process-layout">
+            <div className="process-rail">
+              {PROCESS_STEPS.map((step, index) => {
+                const isActive = index === activeStep;
+                return (
+                  <div
+                    key={step.id}
+                    className={`process-step${isActive ? " is-active" : ""}`}
+                  >
+                    <button
+                      type="button"
+                      className="process-step-trigger"
+                      aria-expanded={isActive}
+                      onClick={() => handleStepClick(index)}
+                    >
+                      <span className="process-num">{step.num}</span>
+                      <h3 className="process-step-title">{step.title}</h3>
+                    </button>
+                    <div className="process-body-wrap">
+                      <div className="process-body">
+                        <div className="process-body-inner">
+                          <p className="process-summary">{step.description}</p>
+                          <div className="process-ai-note">
+                            <span className="process-ai-label">
+                              {step.aiTag}
+                            </span>
+                            <p>{step.aiText}</p>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
             </div>
-          )}
+
+            {!isMobile && (
+              <div className="canvas-wrapper" aria-hidden="true">
+                {isMounted && (
+                  <ThreeErrorBoundary fallback={null}>
+                    <Canvas className="star-canvas-full">
+                      <Suspense fallback={<LoaderThree />}>
+                        <Star scrollYProgress={scrollYProgress} />
+                        <SceneReadySignal onReady={handleSceneReady} />
+                        <ambientLight intensity={0.5} />
+                        <spotLight
+                          position={[10, 10, 10]}
+                          angle={0.15}
+                          penumbra={1}
+                          intensity={2}
+                        />
+                        <Environment preset="city" />
+                        <EffectComposer>
+                          <Bloom
+                            luminanceThreshold={0.2}
+                            mipmapBlur
+                            intensity={1.5}
+                            radius={0.4}
+                          />
+                        </EffectComposer>
+                      </Suspense>
+                    </Canvas>
+                  </ThreeErrorBoundary>
+                )}
+                <SceneLoadingOverlay visible={!isSceneReady} />
+              </div>
+            )}
+          </div>
         </div>
       </div>
     </section>

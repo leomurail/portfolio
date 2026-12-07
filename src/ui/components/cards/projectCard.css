@@ -1,6 +1,7 @@
 .project-card {
   width: 100%;
-  height: 350px;
+  height: auto;
+  aspect-ratio: 16 / 10;
   position: relative;
   overflow: hidden;
   border: 1px solid #333;
@@ -9,7 +10,8 @@
 }
 
 .project-card.portrait {
-  height: 460px;
+  height: auto;
+  aspect-ratio: 3 / 4;
 }
 
 .project-card.no-thumbnail {
@@ -150,9 +152,11 @@
 
 @media (max-width: 425px) {
   .project-card {
-    height: 360px;
+    height: auto;
+    aspect-ratio: 16 / 10;
   }
   .project-card.portrait {
-    height: 400px;
+    height: auto;
+    aspect-ratio: 3 / 4;
   }
 }

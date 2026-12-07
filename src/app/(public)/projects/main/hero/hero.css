@@ -1,76 +1,14 @@
 .hero-projects-section {
-  width: 100vw;
+  width: 100%;
   height: 453px;
-  background-color: #0f0f0f;
+  background-color: var(--black-color);
+  background-size: cover;
+  background-position: center;
   position: relative;
   overflow: hidden;
-}
-
-.hero-inner {
-  width: 100%;
-  height: 100%;
-  background-color: #171717;
   display: flex;
   align-items: flex-end;
   padding-bottom: 50px;
-  padding-inline: 100px;
-  position: relative;
-  overflow: hidden;
-}
-
-.hero-bg-layer {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  pointer-events: none;
-}
-
-.ellipse-3 {
-  position: absolute;
-  height: 900px;
-  left: -250px;
-  top: -220px;
-  width: 1400px;
-  border-radius: 50%;
-  background: radial-gradient(
-    ellipse at center,
-    rgba(0, 69, 243, 0.38) 0%,
-    rgba(0, 69, 243, 0) 70%
-  );
-  filter: blur(40px);
-}
-
-.ellipse-4 {
-  position: absolute;
-  height: 560px;
-  left: 15%;
-  top: 120px;
-  width: 1300px;
-  border-radius: 50%;
-  background: radial-gradient(
-    ellipse at center,
-    rgba(77, 146, 255, 0.25) 0%,
-    rgba(77, 146, 255, 0) 70%
-  );
-  filter: blur(50px);
-}
-
-.bg-flower {
-  position: absolute;
-  right: -120px;
-  top: -80px;
-  width: 680px;
-  height: 680px;
-  border-radius: 50%;
-  background: radial-gradient(
-    circle at center,
-    rgba(0, 69, 243, 0.45) 0%,
-    rgba(0, 21, 195, 0.15) 45%,
-    rgba(0, 0, 0, 0) 72%
-  );
-  filter: blur(30px);
 }
 
 .hero-content-box {
@@ -82,8 +20,8 @@
   flex-direction: column;
   gap: 30px;
   padding: 10px 20px;
-  width: fit-content; /* Set to fit-content as requested */
-  max-width: 800px; /* Responsive max-width */
+  width: fit-content;
+  max-width: 800px;
   position: relative;
   z-index: 5;
   margin-bottom: 20px;
@@ -96,60 +34,52 @@
 }
 
 .hero-subtitle {
-  font-family: var(--font-montserrat), sans-serif;
+  font-family: var(--font-main);
   font-size: 36px;
-  color: white;
+  font-weight: 400;
+  color: var(--white-color);
   margin: 0;
 }
 
 .hero-main-title {
-  font-family: var(--font-montserrat), sans-serif;
+  font-family: var(--font-main);
   font-weight: 700;
   font-size: 100px;
-  color: white;
+  color: var(--white-color);
   margin: 0;
   line-height: 0.9;
   text-align: left;
 }
 
 .hero-description {
-  font-family: var(--font-montserrat), sans-serif;
+  font-family: var(--font-main);
   font-size: 18px;
   color: #ebebeb;
   line-height: 1.5;
   margin: 0;
 }
 
-@media (min-width: 1440px) {
-  .hero-inner {
-    padding-inline: calc((100vw - 1240px) / 2);
-  }
-}
-
 @media (max-width: 1024px) {
-  .hero-inner {
-    padding-inline: 40px;
-  }
   .hero-content-box {
     max-width: 90%;
   }
+
   .hero-main-title {
-    font-size: 80px;
+    font-size: 72px;
   }
 }
 
 @media (max-width: 768px) {
   .hero-projects-section {
     height: auto;
-    min-height: 450px;
-  }
-  .hero-inner {
+    min-height: 420px;
     padding-top: 120px;
-    padding-inline: 20px;
   }
+
   .hero-main-title {
-    font-size: 60px;
+    font-size: 52px;
   }
+
   .hero-subtitle {
     font-size: 24px;
   }

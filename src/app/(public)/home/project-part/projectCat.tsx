@@ -88,12 +88,16 @@ export default function ProjectCat({ title, slug, projects }: Props) {
         {pickedIcon && <Icon size={45} picked={pickedIcon} />}
         <h3>{title}</h3>
       </div>
-      <StrateSlider step={380}>{projectCards}</StrateSlider>
-      <div className="project-cat-actions">
-        <Btn path={`/projects?category=${encodeURIComponent(slug)}`} color="grey">
-          Voir plus
-        </Btn>
-      </div>
+      <StrateSlider
+        step={520}
+        footerAction={
+          <Btn path={`/projects?category=${encodeURIComponent(slug)}`} color="grey">
+            Voir plus
+          </Btn>
+        }
+      >
+        {projectCards}
+      </StrateSlider>
     </div>
   );
 }

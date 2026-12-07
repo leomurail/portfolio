@@ -1,53 +1,122 @@
-.row-img-div {
-  display: flex;
-  width: 100vw;
+.content-img-div {
+  padding: 40px 0 120px;
   background-color: var(--black-color);
+}
+
+.content-img-chapters {
+  display: flex;
+  flex-direction: column;
+  gap: 72px;
+}
+
+.row-img-div {
+  display: grid;
+  grid-template-columns: 5fr 7fr;
+  gap: 56px;
+  width: 100%;
+  background: transparent;
   align-items: center;
 }
 
 .row-img-div.reverse {
-  flex-direction: row-reverse;
+  grid-template-columns: 7fr 5fr;
+}
+
+.row-img-div.reverse .row-img-media {
+  order: -1;
 }
 
 .row-img-div .left {
-  width: 50%;
-  padding: var(--m-size);
+  width: auto;
+  padding: 0;
   display: flex;
   flex-direction: column;
-  gap: var(--two-xs-size);
+  justify-content: center;
+  gap: 20px;
+}
+
+.row-img-head {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.row-img-kicker {
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--light-blue-color);
 }
 
 .row-img-div h3 {
+  margin: 0;
   font-size: 32px;
+  font-weight: 700;
+  line-height: 1.15;
+  color: var(--white-color);
+}
+
+.row-img-text {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.row-img-div .text-row {
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.75;
+  color: var(--light-grey-color);
+  max-width: 52ch;
+}
+
+.row-img-quote {
+  margin: 0;
+  padding-left: 16px;
+  border-left: 2px solid var(--blue-color);
+  font-size: 16px;
   font-weight: 600;
   color: var(--white-color);
 }
 
-.row-img-div .text-row {
-  font-size: 16px;
-  line-height: 27px;
-  color: var(--white-color);
-  margin-bottom: var(--s-size);
+.row-img-media {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  border: none;
+  background-color: var(--very-dark-grey-color);
 }
 
-.row-img-div img {
-  width: 50%;
+.row-img-media img {
+  width: 100%;
   height: 100%;
   object-fit: cover;
-  aspect-ratio: 1;
+  object-position: center 22%;
+  display: block;
 }
 
-@media (max-width: 768px) {
-  .row-img-div {
-    flex-direction: column !important;
+@media (max-width: 1024px) {
+  .content-img-div {
+    padding: 32px 0 80px;
   }
 
-  .row-img-div .left {
-    padding: var(--s-size);
-    width: 100% !important;
+  .content-img-chapters {
+    gap: 56px;
   }
 
-  .row-img-div img {
-    width: 100%;
+  .row-img-div,
+  .row-img-div.reverse {
+    grid-template-columns: 1fr;
+    gap: 28px;
+  }
+
+  .row-img-div.reverse .row-img-media {
+    order: 0;
+  }
+
+  .row-img-div .text-row {
+    max-width: none;
   }
 }

@@ -9,6 +9,8 @@ interface props {
   desc: string;
   path: string;
   reverse?: boolean;
+  kicker?: string;
+  quote?: string;
 }
 
 export default function RowImgDiv({
@@ -16,6 +18,8 @@ export default function RowImgDiv({
   desc,
   path,
   reverse = false,
+  kicker,
+  quote,
 }: props) {
   const paragraphs = (desc ?? "")
     .split(/\n\n+/)
@@ -25,9 +29,12 @@ export default function RowImgDiv({
   return (
     <div className={`row-img-div${reverse ? " reverse" : ""}`}>
       <div className="left">
-        {title && <h3>{title}</h3>}
+        <div className="row-img-head">
+          {kicker && <span className="row-img-kicker">{kicker}</span>}
+          {title && <h3>{title}</h3>}
+        </div>
         {paragraphs.length > 0 && (
-          <div>
+          <div className="row-img-text">
             {paragraphs.map((param, index) => (
               <p key={index} className="text-row">
                 {param}
@@ -35,14 +42,17 @@ export default function RowImgDiv({
             ))}
           </div>
         )}
+        {quote && <p className="row-img-quote">{quote}</p>}
       </div>
       {path && (
-        <Image
-          src={path}
-          alt={title || "Image du portfolio de Léo Murail"}
-          width={720}
-          height={720}
-        />
+        <div className="row-img-media">
+          <Image
+            src={path}
+            alt={title || "Image du portfolio de Léo Murail"}
+            width={720}
+            height={540}
+          />
+        </div>
       )}
     </div>
   );

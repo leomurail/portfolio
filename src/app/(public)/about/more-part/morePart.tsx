@@ -1,51 +1,86 @@
-//components
+"use client";
+
+import { useState } from "react";
+
 import ContentImgDiv from "@/ui/templates/content-img-div/contentImgDiv";
-
-//const
-import { contentAbout } from "./constants";
-
-//fonts
+import { contentAbout, MORE_QUESTIONS } from "./constants";
 import { fonts } from "@/lib/fonts";
 
-//styles
 import "./morePart.css";
 
 export default function MorePart() {
+  const [activeIdx, setActiveIdx] = useState(0);
+  const activeQuestion = MORE_QUESTIONS[activeIdx] ?? MORE_QUESTIONS[0];
+  const currentLabel = String(activeIdx + 1).padStart(2, "0");
+  const totalLabel = String(MORE_QUESTIONS.length).padStart(2, "0");
+
   return (
     <>
       <section id="more-part" className="no-max-width">
-        <div className="desktop container-more">
-            <div className="header-more">
-                <p className="small-title">En savoir</p>
-                <p className={`large-title ${fonts.imperial.className}`}>un peu plus</p>
+        <div className="container container-more">
+          <div className="header-more">
+            <div className="more-title-group">
+              <p className="small-title">En savoir</p>
+              <p className={`large-title ${fonts.imperial.className}`}>
+                un peu plus
+              </p>
             </div>
-            <div className="row-content-wrapper">
-                <div className="row-content">
-                    <h3>Pourquoi le digital ?</h3>
-                    <p>
-                        La première raison est que c’est un domaine, dans le cadre de
-                        l’entrepreneuriat, qui permet de créer des projets ayant un impact
-                        considérable dans notre monde, sans nécessiter des levées de fonds à
-                        1 million d’euros, et offrant un fort potentiel de scalabilité
-                        énorme. Ensuite, j’ai toujours aimé travailler sur un ordinateur.
-                        Enfin, j’ai développé une véritable passion pour les différents
-                        domaines qui composent ce secteur.
-                    </p>
-                </div>
-                <div className="row-content">
-                    <h3>Comment j’ai découvert ce domaine ?</h3>
-                    <p>
-                        Comme je l’ai mentionné
-                        précédemment, j’ai découvert le domaine du digital en cherchant à
-                        lancer une application pour résoudre un problème que j’avais au
-                        lycée : s’habiller rapidement et efficacement, sans avoir à trop
-                        réchercher. Cependant, ce projet s’est avéré bien plus complexe que
-                        prévu. Néanmoins, cette expérience m’a permis de développer une
-                        véritable passion pour le codage, le design, la création de vidéos
-                        et bien d’autres aspects du digital.
-                    </p>
-                </div>
+            <div className="more-counter" aria-live="polite">
+              <span>{currentLabel}</span> / {totalLabel}
             </div>
+          </div>
+
+          <div className="more-interactive">
+            <div
+              className="more-tabs"
+              role="tablist"
+              aria-label="Questions complémentaires"
+            >
+              {MORE_QUESTIONS.map((item, idx) => {
+                const isActive = idx === activeIdx;
+                return (
+                  <button
+                    key={item.index}
+                    type="button"
+                    role="tab"
+                    aria-selected={isActive}
+                    className={`more-tab${isActive ? " is-active" : ""}`}
+                    onClick={() => setActiveIdx(idx)}
+                  >
+                    <div className="more-tab-copy">
+                      <span className="more-index">{item.index}</span>
+                      <span className="more-tab-title">{item.title}</span>
+                    </div>
+                    <span className="more-tab-arrow" aria-hidden="true">
+                      →
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+
+            <div className="more-panel" role="tabpanel">
+              <div className="more-panel-body" key={activeQuestion.index}>
+                <span className="more-panel-kicker">
+                  {activeQuestion.kicker}
+                </span>
+                <h3>{activeQuestion.title}</h3>
+                <p>{activeQuestion.answer}</p>
+              </div>
+              <div className="more-panel-footer">
+                <span className="more-counter">Réponse directe</span>
+                <button
+                  type="button"
+                  className="more-next"
+                  onClick={() =>
+                    setActiveIdx((prev) => (prev + 1) % MORE_QUESTIONS.length)
+                  }
+                >
+                  Question suivante →
+                </button>
+              </div>
+            </div>
+          </div>
         </div>
       </section>
       <ContentImgDiv data={contentAbout} />

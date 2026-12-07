@@ -8,12 +8,16 @@ import {
   Bloom,
   ToneMapping,
 } from "@react-three/postprocessing";
-import { useState, useRef, useEffect, Suspense } from "react";
+import { useState, useRef, useEffect, useCallback, Suspense } from "react";
 
 // components
 import Totem from "@/ui/components/3D/totem/totem";
 import TotemsOverlay from "./totems-overlay/totemsOverlay";
 import LoaderThree from "@/ui/components/3D/loader/loaderThree";
+import {
+  SceneLoadingOverlay,
+  SceneReadySignal,
+} from "@/ui/components/3D/loader/sceneLoadingOverlay";
 import ThreeErrorBoundary from "@/ui/components/3D/error-boundary/threeErrorBoundary";
 
 //const
@@ -54,7 +58,9 @@ export default function TotemsPart() {
   const [isInView, setIsInView] = useState(false);
   const [webglInfo, setWebglInfo] = useState({ supported: true, isSoftware: false });
   const [contextLost, setContextLost] = useState(false);
+  const [isSceneReady, setIsSceneReady] = useState(false);
   const [allStates, setAllStates] = useState(statesArray);
+  const handleSceneReady = useCallback(() => setIsSceneReady(true), []);
 
   useEffect(() => {
     setIsMounted(true);
@@ -133,7 +139,10 @@ export default function TotemsPart() {
                 );
               }}
             >
-              <Suspense fallback={<LoaderThree />}>{modelsEl}</Suspense>
+              <Suspense fallback={<LoaderThree />}>
+                {modelsEl}
+                <SceneReadySignal onReady={handleSceneReady} />
+              </Suspense>
               <ambientLight intensity={1} />
               <directionalLight position={[5, 5, 50]} color="white" intensity={1} />
               <OrthographicCamera
@@ -145,13 +154,25 @@ export default function TotemsPart() {
               />
               {!webglInfo.isSoftware && (
                 <EffectComposer multisampling={0}>
-                  <Bloom mipmapBlur luminanceThreshold={1} levels={5} intensity={1} />
+                  <Bloom
+                    mipmapBlur
+                    luminanceThreshold={1}
+                    levels={8}
+                    intensity={0.5}
+                    radius={0.85}
+                  />
                   <ToneMapping />
                 </EffectComposer>
               )}
             </Canvas>
           </ThreeErrorBoundary>
         )}
+
+        <SceneLoadingOverlay
+          visible={
+            !isMobile && webglInfo.supported && !contextLost && !isSceneReady
+          }
+        />
 
         <TotemsOverlay
           oneIsShown={oneIsShown}

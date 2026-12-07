@@ -1,130 +1,195 @@
 #work-process-part {
   background-color: var(--black-color);
-  padding: 0;
-  display: flex;
-  justify-content: center;
-  /* La section parent donne la zone de scroll */
-  height: 400vh;
+  height: 340vh;
   position: relative;
-  width: 100vw;
+  width: 100%;
   overflow: clip;
 }
 
-#work-process-part .sticky-wrapper {
+#work-process-part .process-sticky {
   position: sticky;
   top: 0;
-  width: 100vw;
-  height: 100vh;
-  display: flex;
-  justify-content: center;
-  background-color: #0F0F0F;
-}
-
-#work-process-part .container {
-  display: flex;
-  flex-direction: row;
-  height: 100%;
   width: 100%;
-  max-width: 1440px;
-  padding: 0 100px;
-  position: relative;
+  min-height: 100vh;
+  display: flex;
   align-items: center;
-  z-index: 1;
+  padding: 90px 0;
+  background-color: var(--black-color);
 }
 
-#work-process-part .process-info {
-  width: 620px;
-  flex: none;
+#work-process-part .process-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 20px;
+  margin-bottom: 56px;
+}
+
+#work-process-part .process-head h2 {
+  margin: 0;
+  font-size: 36px;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: var(--white-color);
+}
+
+#work-process-part .process-counter {
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  color: var(--grey-color);
+  font-variant-numeric: tabular-nums;
+}
+
+#work-process-part .process-counter span {
+  color: var(--light-blue-color);
+}
+
+#work-process-part .process-layout {
+  display: grid;
+  grid-template-columns: 6fr 5fr;
+  gap: 64px;
+  align-items: center;
+}
+
+#work-process-part .process-rail {
   display: flex;
   flex-direction: column;
-  gap: 20px;
-  height: 100%;
-  padding-top: 130px;
-  justify-content: flex-start;
-  align-items: center;
-  position: relative;
 }
 
-#work-process-part .section-title {
-  color: #999999;
-  font-size: 28px;
-  font-weight: 500;
+#work-process-part .process-step {
+  position: relative;
+  padding: 24px 0 24px 28px;
+  border-left: 2px solid #262626;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  background: transparent;
   text-align: left;
-  text-transform: none;
   width: 100%;
-  padding: 0 95px;
-  margin-bottom: 0;
+  transition: border-color 0.3s ease;
 }
 
-#work-process-part .cards-container {
-  position: relative;
-  width: 430px;
-  height: 716px;
-  overflow: hidden;
+#work-process-part .process-step:last-child {
+  border-bottom: none;
 }
 
-#work-process-part .process-card {
-  background-color: #171717;
-  border: 1px solid #262626;
-  padding: 20px;
+#work-process-part .process-step:hover {
+  border-left-color: var(--dark-grey-color);
+}
+
+#work-process-part .process-step.is-active {
+  border-left-color: var(--blue-color);
+}
+
+#work-process-part .process-step-trigger {
   display: flex;
-  flex-direction: column;
-  gap: 20px;
-  width: 400px;
-  height: 400px;
-  position: absolute;
-  top: 0;
-  border-radius: 0;
+  align-items: baseline;
+  gap: 16px;
+  width: 100%;
+  background: transparent;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  text-align: left;
 }
 
-#work-process-part .process-card h3 {
+#work-process-part .process-step-trigger:focus-visible {
+  outline: 2px solid var(--light-blue-color);
+  outline-offset: 6px;
+}
+
+#work-process-part .process-num {
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: #525252;
+  font-variant-numeric: tabular-nums;
+  transition: color 0.25s ease;
+}
+
+#work-process-part .process-step.is-active .process-num {
+  color: var(--light-blue-color);
+}
+
+#work-process-part .process-step-title {
+  margin: 0;
   font-size: 24px;
+  font-weight: 600;
+  line-height: 1.25;
+  color: var(--grey-color);
+  transition: color 0.25s ease, font-size 0.25s ease;
+}
+
+#work-process-part .process-step:hover .process-step-title {
+  color: var(--light-grey-color);
+}
+
+#work-process-part .process-step.is-active .process-step-title {
+  font-size: 28px;
   font-weight: 700;
   color: var(--white-color);
 }
 
-#work-process-part .main-text {
-  background-color: #262626;
-  padding: 10px;
-  border-radius: 0;
+#work-process-part .process-body-wrap {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.4s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-#work-process-part .main-text p {
-  font-size: 20px;
-  font-weight: 500;
-  line-height: 1.4;
-  color: #EBEBEB;
+#work-process-part .process-step.is-active .process-body-wrap {
+  grid-template-rows: 1fr;
 }
 
-#work-process-part .ai-section {
+#work-process-part .process-body {
+  overflow: hidden;
+}
+
+#work-process-part .process-body-inner {
+  padding-top: 16px;
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 20px;
 }
 
-#work-process-part .ai-tag {
-  background-color: #262626;
-  color: var(--white-color);
-  padding: 5px 10px;
-  border-radius: 0;
-  font-size: 15px;
-  font-weight: 400;
-  align-self: flex-start;
-}
-
-#work-process-part .ai-text {
+#work-process-part .process-summary {
+  margin: 0;
   font-size: 18px;
-  color: #EBEBEB;
-  line-height: 1.6;
+  font-weight: 500;
+  line-height: 1.5;
+  color: #ebebeb;
+  max-width: 48ch;
+}
+
+#work-process-part .process-ai-note {
+  padding-left: 16px;
+  border-left: 2px solid var(--light-blue-color);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+#work-process-part .process-ai-label {
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--light-blue-color);
+}
+
+#work-process-part .process-ai-note p {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.65;
+  color: var(--light-grey-color);
+  max-width: 48ch;
 }
 
 #work-process-part .canvas-wrapper {
-  flex: 1.5;
-  height: 100%;
+  position: relative;
+  width: 100%;
+  height: 540px;
   display: flex;
   align-items: center;
   justify-content: center;
-  z-index: 0;
   pointer-events: none;
 }
 
@@ -133,121 +198,51 @@
   height: 100% !important;
 }
 
-/* Gradient overlay at bottom of cards column */
-#work-process-part .process-info::after {
-  content: "";
-  position: absolute;
-  width: 620px;
-  height: 308px;
-  left: 0;
-  bottom: 0;
-  background: linear-gradient(0deg, #0F0F0F 64%, rgba(15, 15, 15, 0) 100%);
-  pointer-events: none;
-  z-index: 2;
-}
-
-@media (max-width: 1200px) {
-  #work-process-part .container {
-    padding: 0 var(--l-size);
-    gap: var(--l-size);
-  }
-
-  #work-process-part .process-info {
-    width: 500px;
-  }
-
-  #work-process-part .section-title {
-    padding: 0 var(--l-size);
-  }
-}
-
 @media (max-width: 1024px) {
   #work-process-part {
     height: auto;
-    padding: var(--two-xl-size) 0;
     overflow: visible;
   }
 
-  #work-process-part .sticky-wrapper {
+  #work-process-part .process-sticky {
     position: static;
-    height: auto;
-    flex-direction: column;
-    background-color: transparent;
+    min-height: auto;
+    padding: 80px 0;
+    display: block;
   }
 
-  #work-process-part .container {
-    height: auto;
-    flex-direction: column;
-    padding: 0 var(--l-size);
-    gap: var(--xl-size);
+  #work-process-part .process-head {
+    margin-bottom: 36px;
+  }
+
+  #work-process-part .process-head h2 {
+    font-size: 28px;
+  }
+
+  #work-process-part .process-layout {
+    grid-template-columns: 1fr;
+    gap: 32px;
   }
 
   #work-process-part .canvas-wrapper {
     display: none;
   }
-
-  #work-process-part .process-info {
-    width: 100%;
-    padding-top: 0;
-    align-items: center;
-  }
-
-  #work-process-part .process-info::after {
-    display: none;
-  }
-
-  #work-process-part .section-title {
-    text-align: center;
-    padding: 0;
-    font-size: 24px;
-    margin-bottom: var(--l-size);
-  }
-
-  #work-process-part .cards-container {
-    height: auto;
-    display: flex;
-    flex-direction: column;
-    gap: var(--l-size);
-    perspective: none;
-    width: 100%;
-    max-width: 500px;
-  }
-
-  #work-process-part .process-card {
-    position: static;
-    width: 100%;
-    height: auto;
-    max-width: 100%;
-    padding: var(--l-size);
-  }
 }
 
-@media (max-width: 425px) {
-  #work-process-part {
-    padding: var(--xl-size) 0;
+@media (max-width: 640px) {
+  #work-process-part .process-step {
+    padding: 20px 0 20px 20px;
   }
 
-  #work-process-part .container {
-    padding: 0 var(--s-size);
-  }
-
-  #work-process-part .section-title {
+  #work-process-part .process-step-title {
     font-size: 20px;
   }
 
-  #work-process-part .process-card {
-    padding: var(--m-size);
+  #work-process-part .process-step.is-active .process-step-title {
+    font-size: 22px;
   }
 
-  #work-process-part .process-card h3 {
-    font-size: 20px;
-  }
-
-  #work-process-part .main-text p {
+  #work-process-part .process-summary {
     font-size: 16px;
-  }
-
-  #work-process-part .ai-text {
-    font-size: 15px;
   }
 }

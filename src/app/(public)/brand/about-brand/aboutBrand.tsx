@@ -1,19 +1,19 @@
-//comoponents
 import ContentImgDiv from "@/ui/templates/content-img-div/contentImgDiv";
-
-//const
 import { contentAboutBrand } from "./constants";
-
-//fonts
 import { fonts } from "@/lib/fonts";
 
-//styles
 import "./aboutBrand.css";
 
 export default function AboutBrand() {
   return (
     <section id="about-brand" className="no-max-width">
-      <h2>À PROPOS</h2>
+      <div className="container">
+        <div className="about-brand-header">
+          <h2>
+            À propos de <span className={fonts.imperial.className}>Cliver</span>
+          </h2>
+        </div>
+      </div>
       <ContentImgDiv data={contentAboutBrand} />
     </section>
   );

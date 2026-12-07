@@ -1,13 +1,18 @@
-//npm
-import { useFrame } from "@react-three/fiber";
-import { useRef } from "react";
+"use client";
 
-//components
+import { useFrame } from "@react-three/fiber";
+import { useEffect, useMemo, useRef } from "react";
+
 import Model from "../model/model";
 
-//types
 import type { Vector3 } from "three";
-import { Group, MeshStandardMaterial } from "three";
+import {
+  AdditiveBlending,
+  Group,
+  MathUtils,
+  PointLight,
+  ShaderMaterial,
+} from "three";
 import type { StateProps } from "@/app/(public)/about/totems-part/totemsPart";
 
 interface props {
@@ -31,6 +36,27 @@ interface props {
   oneIsShown: boolean;
 }
 
+const HALO_VERTEX_SHADER = `
+  varying vec2 vUv;
+  void main() {
+    vUv = uv;
+    gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+  }
+`;
+
+const HALO_FRAGMENT_SHADER = `
+  varying vec2 vUv;
+  uniform float uOpacity;
+
+  void main() {
+    vec2 p = (vUv - 0.5) * 2.0;
+    float r = length(p);
+    float falloff = pow(clamp(1.0 - r, 0.0, 1.0), 2.6);
+    float alpha = clamp(falloff * uOpacity, 0.0, 1.0);
+    gl_FragColor = vec4(1.0, 1.0, 1.0, alpha);
+  }
+`;
+
 export default function Totem({
   value,
   index,
@@ -40,7 +66,7 @@ export default function Totem({
   oneIsShown,
 }: props) {
   const totem = useRef<Group>(null);
-  const light = useRef<MeshStandardMaterial>(null);
+  const pointLightRef = useRef<PointLight>(null);
   const anim = useRef({
     xPose: 0,
     zPose: 0,
@@ -49,8 +75,27 @@ export default function Totem({
   });
   const xValue = value.position?.x;
 
-  useFrame(() => {
-    //click anim
+  const haloMaterial = useMemo(() => {
+    return new ShaderMaterial({
+      uniforms: {
+        uOpacity: { value: 0 },
+      },
+      vertexShader: HALO_VERTEX_SHADER,
+      fragmentShader: HALO_FRAGMENT_SHADER,
+      transparent: true,
+      depthWrite: false,
+      toneMapped: false,
+      blending: AdditiveBlending,
+    });
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      haloMaterial.dispose();
+    };
+  }, [haloMaterial]);
+
+  useFrame((_, delta) => {
     if (totem.current && (xValue || xValue == 0)) {
       if (states.click) {
         anim.current.scale += anim.current.scale < 2 ? 0.05 : 0;
@@ -71,64 +116,75 @@ export default function Totem({
       );
       totem.current.position.setY(anim.current.zPose);
       totem.current.position.setX(anim.current.xPose);
+
+      const targetRotationY = states.click
+        ? Math.PI / 4
+        : states.hover
+          ? 0.45
+          : 0;
+      totem.current.rotation.y = MathUtils.lerp(
+        totem.current.rotation.y,
+        targetRotationY,
+        Math.min(1, delta * 8),
+      );
     }
 
-    //light anim
-    if (light.current) {
-      if (anim.current.opacity < 1 && states.hover) {
-        anim.current.opacity += 0.1;
-        light.current.opacity = anim.current.opacity;
-        totem.current?.rotateY(0.06);
-      } else if (anim.current.opacity > 0 && !states.hover) {
-        anim.current.opacity -= 0.1;
-        light.current.opacity = anim.current.opacity;
-        totem.current?.rotateY(-0.06);
-      }
+    const showHoverHalo = !oneIsShown && !states.click && states.hover;
+    if (anim.current.opacity < 0.55 && showHoverHalo) {
+      anim.current.opacity = Math.min(0.55, anim.current.opacity + 0.05);
+      haloMaterial.uniforms.uOpacity.value = anim.current.opacity;
+    } else if (anim.current.opacity > 0 && !showHoverHalo) {
+      anim.current.opacity = Math.max(0, anim.current.opacity - 0.05);
+      haloMaterial.uniforms.uOpacity.value = anim.current.opacity;
+    }
+
+    if (pointLightRef.current) {
+      pointLightRef.current.intensity = anim.current.opacity * 5;
     }
   });
 
   const visibility = oneIsShown ? (index == selected ? true : false) : true;
+  const totemX = value.position ? value.position.x : 0;
 
   return (
-    <>
+    <group key={index} visible={visibility}>
       <group
-        key={index}
-        onPointerOver={() => {
+        onPointerOver={(e) => {
+          e.stopPropagation();
+          if (oneIsShown || states.click) return;
+          setStates((prev) =>
+            prev.map((item, i) => ({ ...item, hover: i === index })),
+          );
+        }}
+        onPointerOut={(e) => {
+          e.stopPropagation();
+          if (oneIsShown || states.click) return;
           setStates((prev) =>
             prev.map((item, i) =>
-              i == index ? { ...item, hover: true } : item,
+              i === index ? { ...item, hover: false } : item,
             ),
           );
         }}
-        onPointerOut={() => {
-          setStates((prev) =>
-            prev.map((item, i) =>
-              i == index ? { ...item, hover: false } : item,
-            ),
-          );
-        }}
-        visible={visibility}
       >
-        <Model
-          ref={totem}
-          path={value.path}
-          args={value}
-        />
-        <mesh
-          scale={[0.3, 0.3, 0.3]}
-          position={[value.position ? value.position.x : 0, 8, 0]}
-        >
-          <sphereGeometry />
-          <meshStandardMaterial
-            emissive={"#FFFFFF"}
-            emissiveIntensity={5}
-            visible={oneIsShown ? !visibility : true}
-            opacity={0}
-            transparent={true}
-            ref={light}
-          />
-        </mesh>
+        <Model ref={totem} path={value.path} args={value} />
       </group>
-    </>
+      <pointLight
+        ref={pointLightRef}
+        position={[totemX, 0, -2.5]}
+        color="#ffffff"
+        intensity={0}
+        distance={10}
+        decay={2}
+        visible={!oneIsShown}
+      />
+      <mesh
+        position={[totemX, 0, -4]}
+        visible={!oneIsShown}
+        raycast={() => null}
+      >
+        <planeGeometry args={[15, 28]} />
+        <primitive object={haloMaterial} attach="material" />
+      </mesh>
+    </group>
   );
 }
