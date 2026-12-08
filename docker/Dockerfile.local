@@ -1,0 +1,19 @@
+# Image de développement LOCAL (docker-compose.yml) : serveur de dev avec rechargement à chaud.
+# Le code est ensuite synchronisé par develop.watch (pas de volume). Le serveur utilise docker/Dockerfile.
+
+ARG NODE_VERSION
+
+FROM node:${NODE_VERSION}-alpine
+# libc6-compat : nécessaire à certains modules natifs sous Alpine (sharp, prisma…)
+# hadolint ignore=DL3018
+RUN apk add --no-cache libc6-compat
+WORKDIR /app
+
+COPY package.json package-lock.json ./
+COPY prisma ./prisma/
+RUN --mount=type=cache,id=npm,target=/root/.npm \
+  npm ci
+
+COPY . .
+
+CMD ["npm", "run", "dev"]

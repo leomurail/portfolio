@@ -17,10 +17,12 @@ export default function TimelineDate({ date, title, desc }: props) {
       <h3 className="date">{date}</h3>
       <Line />
       <div className="content">
-        <ReadMore height={50}>
-          <h4 className="title">{title}</h4>
-          {desc}
-        </ReadMore>
+        <h4 className="title">{title}</h4>
+        {desc && (
+          <ReadMore>
+            <p className="timeline-desc">{desc}</p>
+          </ReadMore>
+        )}
       </div>
     </div>
   );

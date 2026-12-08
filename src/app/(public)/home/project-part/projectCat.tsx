@@ -1,8 +1,8 @@
 //components
-import Icon from "@/ui/components/illu/icon";
 import ProjectCard from "@/ui/components/cards/projectCard";
 import StrateSlider from "@/ui/templates/sliders/card-slider/strateSlider";
 import Btn from "@/ui/components/btns/btn";
+import { DynamicIcon } from "@/ui/components/icons/dynamic-icon";
 
 //styles
 import "./projectCat.css";
@@ -30,36 +30,16 @@ export interface ProjectCatItem {
 interface Props {
   title: string;
   slug: string;
+  icon?: string | null;
   projects: ProjectCatItem[];
 }
 
-function getCategoryIcon(slug: string): string {
-  switch (slug) {
-    case "web-development":
-    case "developpement-web":
-      return "code-editing";
-    case "print-design":
-    case "design-print":
-      return "print-design";
-    case "web-design":
-    case "design-web":
-      return "web-design";
-    case "video-editing":
-    case "montage-video":
-      return "video-editing";
-    default:
-      return "";
-  }
-}
-
-export default function ProjectCat({ title, slug, projects }: Props) {
-  const pickedIcon = getCategoryIcon(slug);
-
+export default function ProjectCat({ title, slug, icon, projects }: Props) {
   if (!projects || projects.length === 0) {
     return (
       <div className="project-cat">
         <div className="desktop title">
-          {pickedIcon && <Icon size={45} picked={pickedIcon} />}
+          {icon && <DynamicIcon value={icon} size={45} />}
           <h3>{title}</h3>
         </div>
         <div className="no-data">
@@ -85,7 +65,7 @@ export default function ProjectCat({ title, slug, projects }: Props) {
   return (
     <div className="project-cat">
       <div className="title">
-        {pickedIcon && <Icon size={45} picked={pickedIcon} />}
+        {icon && <DynamicIcon value={icon} size={45} />}
         <h3>{title}</h3>
       </div>
       <StrateSlider

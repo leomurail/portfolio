@@ -53,13 +53,14 @@ export default function HistoryPart() {
             </figure>
           </div>
           <p>
-            Dû à mon manque d&apos;expérience en codage, j&apos;ai été forcé à
-            apprendre le HTML, CSS, JavaScript et d&apos;autres langages, ce qui
-            m&apos;a ouvert les portes du digital : design web/print,
-            développement web, marketing digital, et e-commerce. Encore mineur,
-            j&apos;ai profité de ce temps pour me former. Mon rêve
-            d&apos;ingénieur a évolué vers le numérique, et j&apos;ai rejoint My
-            Digital School pour débuter cette aventure.
+            Ce premier déclic m&apos;a poussé à apprendre les bases du code en
+            autodidacte, avant de rejoindre My Digital School. Au fil de mes
+            trois années d&apos;études et de mes expériences en entreprise en
+            tant que développeur frontend puis fullstack, ma pratique a évolué de
+            l&apos;intégration vers une posture de Builder : concevoir des
+            architectures propres, intégrer les bonnes pratiques sécurité et
+            automatiser les déploiements, avec aujourd&apos;hui l&apos;objectif
+            de transitionner vers le DevOps et la cybersécurité.
           </p>
         </div>
       </div>

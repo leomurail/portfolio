@@ -6,6 +6,7 @@ export type ProjectCreateInput = {
   slug: string;
   url: string;
   desc: string;
+  content: string;
   category_id: number;
   thumbnail_id: number;
 };

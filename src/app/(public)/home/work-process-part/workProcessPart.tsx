@@ -13,11 +13,23 @@ import {
   SceneReadySignal,
 } from "@/ui/components/3D/loader/sceneLoadingOverlay";
 import ThreeErrorBoundary from "@/ui/components/3D/error-boundary/threeErrorBoundary";
-import { PROCESS_STEPS } from "./constants";
 
 import "./workProcessPart.css";
 
-export default function WorkProcessPart() {
+export interface WorkProcessStepItem {
+  id: number;
+  num: string;
+  title: string;
+  description: string;
+  aiTag: string;
+  aiText: string;
+}
+
+interface WorkProcessPartProps {
+  steps: WorkProcessStepItem[];
+}
+
+export default function WorkProcessPart({ steps }: WorkProcessPartProps) {
   const sectionRef = useRef<HTMLElement>(null);
   const [activeStep, setActiveStep] = useState(0);
   const [isMounted, setIsMounted] = useState(false);
@@ -42,17 +54,17 @@ export default function WorkProcessPart() {
   });
 
   useMotionValueEvent(scrollYProgress, "change", (latest) => {
-    if (isMobile) return;
+    if (isMobile || steps.length === 0) return;
     const clamped = Math.min(1, Math.max(0, latest));
     const nextIdx = Math.min(
-      PROCESS_STEPS.length - 1,
-      Math.floor(clamped * PROCESS_STEPS.length),
+      steps.length - 1,
+      Math.floor(clamped * steps.length),
     );
     setActiveStep((prev) => (prev === nextIdx ? prev : nextIdx));
   });
 
   function handleStepClick(index: number) {
-    if (isMobile || !sectionRef.current) {
+    if (isMobile || !sectionRef.current || steps.length === 0) {
       setActiveStep(index);
       return;
     }
@@ -63,15 +75,19 @@ export default function WorkProcessPart() {
       1,
       sectionRef.current.offsetHeight - window.innerHeight,
     );
-    const targetProgress = (index + 0.25) / PROCESS_STEPS.length;
+    const targetProgress = (index + 0.25) / steps.length;
     window.scrollTo({
       top: sectionTop + scrollableDistance * targetProgress,
       behavior: "smooth",
     });
   }
 
+  if (steps.length === 0) {
+    return null;
+  }
+
   const currentLabel = String(activeStep + 1).padStart(2, "0");
-  const totalLabel = String(PROCESS_STEPS.length).padStart(2, "0");
+  const totalLabel = String(steps.length).padStart(2, "0");
 
   return (
     <section
@@ -90,7 +106,7 @@ export default function WorkProcessPart() {
 
           <div className="process-layout">
             <div className="process-rail">
-              {PROCESS_STEPS.map((step, index) => {
+              {steps.map((step, index) => {
                 const isActive = index === activeStep;
                 return (
                   <div

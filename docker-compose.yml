@@ -1,0 +1,104 @@
+# Développement LOCAL uniquement : task up (= docker compose up --build --watch).
+# Le serveur utilise docker-stack.yml.
+# Aucune valeur ici : tout vient du .env (copié depuis .env.example).
+# Le nom du projet (conteneurs, volumes, réseau) vient de COMPOSE_PROJECT_NAME dans le .env.
+#
+# Le code n'est PAS monté en volume : develop.watch le synchronise. Les volumes ne servent
+# qu'aux données (base).
+
+services:
+  app:
+    image: ${COMPOSE_PROJECT_NAME}-app:local
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.local
+      args:
+        NODE_VERSION: ${NODE_VERSION}
+    # Seulement ce dont l'app a besoin : même liste que dans docker-stack.yml
+    environment:
+      NODE_ENV: ${NODE_ENV}
+      HOSTNAME: ${HOSTNAME}
+      PORT: ${PORT}
+      NEXT_TELEMETRY_DISABLED: ${NEXT_TELEMETRY_DISABLED}
+      JWT_SECRET: ${JWT_SECRET}
+      # Construite depuis les variables MySQL : une seule source
+      DATABASE_URL: mysql://${MYSQL_USER}:${MYSQL_PASSWORD}@db:${MYSQL_PORT}/${MYSQL_DATABASE}
+    ports:
+      - ${PORT}:${PORT}
+    depends_on:
+      db:
+        condition: service_healthy
+    develop:
+      watch:
+        # Code : synchronisé, rechargé à chaud par le serveur de dev
+        - action: sync
+          path: ./src
+          target: /app/src
+        - action: sync
+          path: ./public
+          target: /app/public
+        - action: sync
+          path: ./prisma
+          target: /app/prisma
+        # Configuration lue au démarrage : synchronisée puis conteneur redémarré
+        - action: sync+restart
+          path: ./next.config.ts
+          target: /app/next.config.ts
+        - action: sync+restart
+          path: ./tsconfig.json
+          target: /app/tsconfig.json
+        - action: sync+restart
+          path: ./tailwind.config.js
+          target: /app/tailwind.config.js
+        - action: sync+restart
+          path: ./postcss.config.js
+          target: /app/postcss.config.js
+        # Dépendances : image reconstruite
+        - action: rebuild
+          path: ./package.json
+        - action: rebuild
+          path: ./package-lock.json
+        - action: rebuild
+          path: ./docker/Dockerfile.local
+
+  db:
+    image: mysql:${MYSQL_VERSION}
+    # Seulement les variables de MySQL
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+      MYSQL_DATABASE: ${MYSQL_DATABASE}
+      MYSQL_USER: ${MYSQL_USER}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD}
+    # Accès depuis un client SQL du poste
+    ports:
+      - ${MYSQL_PORT}:3306
+    volumes:
+      - mysqldata:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h localhost -u root -p\"$${MYSQL_ROOT_PASSWORD}\" --silent"]
+      interval: 5s
+      timeout: 3s
+      retries: 15
+
+  # Base des tests d'intégration et E2E : séparée de la base de dev, en mémoire (repart vide).
+  # Démarrée seulement par les tâches de test (task test:int / test:e2e) grâce au profil.
+  db-test:
+    image: mysql:${MYSQL_VERSION}
+    profiles: [test]
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+      MYSQL_DATABASE: ${MYSQL_TEST_DB}
+      MYSQL_USER: ${MYSQL_USER}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD}
+    ports:
+      - ${MYSQL_TEST_PORT}:3306
+    tmpfs:
+      - /var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h localhost -u root -p\"$${MYSQL_ROOT_PASSWORD}\" --silent"]
+      interval: 2s
+      timeout: 3s
+      retries: 20
+
+volumes:
+  mysqldata:

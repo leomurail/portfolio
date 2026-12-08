@@ -1,25 +1,49 @@
 import Image from "next/image";
 import { fonts } from "@/lib/fonts";
+import { sanitizeUrl } from "@/lib/security/validation";
+import { DynamicIcon } from "@/ui/components/icons/dynamic-icon";
 
 import "./info.css";
 
-export default function Info() {
+export interface ContactInfoSettings {
+  intro: string;
+  email: string;
+  city: string;
+  region: string;
+  responseDelay: string;
+}
+
+export interface ContactSocialLink {
+  id: number;
+  label: string;
+  url: string;
+  icon: string;
+}
+
+interface InfoProps {
+  settings?: ContactInfoSettings | null;
+  socialLinks?: ContactSocialLink[];
+}
+
+export default function Info({ settings, socialLinks = [] }: InfoProps) {
+  const intro =
+    settings?.intro ??
+    "À la recherche d'une alternance DevOps pour mon MSc Cloud & Cybersécurité à Epitech. Recruteur, CTO ou équipe technique : échangeons sur vos enjeux d'infrastructure, d'architecture ou de produit.";
+  const email = settings?.email ?? "contact@leomurail.fr";
+  const city = settings?.city?.trim() ?? "";
+  const region = settings?.region?.trim() ?? "";
+  const responseDelay = settings?.responseDelay ?? "Sous 24 à 48h ouvrées";
+
   return (
     <aside className="contact-directory">
       <div>
-        <p className="contact-intro">
-          Développement web sur mesure, direction artistique ou collaboration
-          autour de CLIVER. Écrivez-moi avec votre contexte et vos objectifs.
-        </p>
+        <p className="contact-intro">{intro}</p>
 
         <div className="contact-rows">
           <div className="contact-row">
             <span className="contact-row-label">Email</span>
-            <a
-              className="contact-direct-link"
-              href="mailto:contact@leomurail.fr"
-            >
-              <span>contact@leomurail.fr</span>
+            <a className="contact-direct-link" href={`mailto:${email}`}>
+              <span>{email}</span>
               <span className="contact-direct-arrow" aria-hidden="true">
                 <Image
                   src="/img/icons/white/arrow.svg"
@@ -31,55 +55,44 @@ export default function Info() {
             </a>
           </div>
 
-          <div className="contact-row">
-            <span className="contact-row-label">Basé à</span>
-            <div className="contact-location">
-              <p className={`contact-city ${fonts.imperial.className}`}>Nantes</p>
-              <span className="contact-region">
-                Pays de la Loire · Remote France &amp; Europe
-              </span>
+          {(city || region) && (
+            <div className="contact-row">
+              <span className="contact-row-label">Basé à</span>
+              <div className="contact-location">
+                {city && (
+                  <p className={`contact-city ${fonts.imperial.className}`}>
+                    {city}
+                  </p>
+                )}
+                {region && <span className="contact-region">{region}</span>}
+              </div>
             </div>
-          </div>
+          )}
 
-          <div className="contact-row">
-            <span className="contact-row-label">Réseaux</span>
-            <div className="contact-social-icons">
-              <a
-                className="contact-social-icon-btn"
-                href="https://instagram.com/leomurail"
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="Instagram (@leomurail)"
-                title="Instagram"
-              >
-                <Image
-                  src="/img/icons/white/instagram.svg"
-                  alt=""
-                  width={20}
-                  height={20}
-                />
-              </a>
-              <a
-                className="contact-social-icon-btn"
-                href="https://www.linkedin.com/in/l%C3%A9o-murail-8aa072297/"
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="LinkedIn (Léo Murail)"
-                title="LinkedIn"
-              >
-                <Image
-                  src="/img/icons/white/linkedin.svg"
-                  alt=""
-                  width={20}
-                  height={20}
-                />
-              </a>
+          {socialLinks.length > 0 && (
+            <div className="contact-row">
+              <span className="contact-row-label">Réseaux</span>
+              <div className="contact-social-icons">
+                {socialLinks.map((link) => (
+                  <a
+                    key={link.id}
+                    className="contact-social-icon-btn"
+                    href={sanitizeUrl(link.url)}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={link.label}
+                    title={link.label}
+                  >
+                    <DynamicIcon value={link.icon} size={20} />
+                  </a>
+                ))}
+              </div>
             </div>
-          </div>
+          )}
 
           <div className="contact-row">
             <span className="contact-row-label">Réponse</span>
-            <span className="contact-delay">Sous 24 à 48h ouvrées</span>
+            <span className="contact-delay">{responseDelay}</span>
           </div>
         </div>
       </div>

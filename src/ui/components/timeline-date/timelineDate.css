@@ -16,9 +16,13 @@
 
 .timeline-date .content h4 {
   font-size: var(--l-font-size);
-  margin-bottom: var(--three-xs-size);
+  line-height: 1.35;
+  color: var(--white-color);
+  margin-bottom: 0;
 }
 
-.timeline-date .content p {
+.timeline-date .content .timeline-desc {
   font-size: var(--m-font-size);
+  line-height: 1.6;
+  color: var(--light-grey-color);
 }

@@ -20,7 +20,7 @@ export default function Footer() {
               <div className="nav-links-group">
                 <div className="item">
                   <h3>Professionnel</h3>
-                  <Link href="/projects">Projets scolaires</Link>
+                  <Link href="/projects">Projets</Link>
                   <Link href="/brand">Ma marque</Link>
                 </div>
 
@@ -41,7 +41,12 @@ export default function Footer() {
 
           <div className="footer-bottom">
             <p>
-              <span className="bold">© Made by Léo Murail</span> - Politique de confidentialité - Mentions légales - 2025
+              <span className="bold">© Made by Léo Murail</span> -{" "}
+              <Link href="/politique-de-confidentialite">
+                Politique de confidentialité
+              </Link>{" "}
+              - <Link href="/mentions-legales">Mentions légales</Link> -{" "}
+              {new Date().getFullYear()}
             </p>
           </div>
         </div>

@@ -3,6 +3,7 @@ import { requireAdminOrRedirect } from "@/lib/security/session";
 import { Button } from "@/ui/components/ui/button";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { sanitizeProjectHtml } from "@/lib/security/html-sanitizer";
 import {
   Card,
   CardContent,
@@ -70,11 +71,28 @@ export default async function ViewProjectPage({
           </div>
           <div>
             <p className="text-sm font-medium text-muted-foreground">
-              Description
+              Description courte (chapô)
             </p>
             <p className="text-foreground whitespace-pre-wrap">
-              {project.desc}
+              {project.desc || "N/A"}
             </p>
+          </div>
+          <div>
+            <p className="text-sm font-medium text-muted-foreground mb-2">
+              Description longue (article)
+            </p>
+            {project.content ? (
+              <div
+                className="tiptap-editor rounded-md border p-4 text-sm text-foreground space-y-3"
+                dangerouslySetInnerHTML={{
+                  __html: sanitizeProjectHtml(project.content),
+                }}
+              />
+            ) : (
+              <p className="text-sm text-muted-foreground italic">
+                Aucun article rédigé.
+              </p>
+            )}
           </div>
         </CardContent>
       </Card>

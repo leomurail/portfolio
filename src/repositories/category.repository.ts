@@ -5,6 +5,7 @@ export type CategoryCreateInput = {
   name: string;
   slug: string;
   color: string;
+  icon?: string | null;
 };
 
 export class CategoryRepository {

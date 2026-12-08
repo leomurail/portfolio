@@ -5,20 +5,20 @@ node_modules/
 
 # Build et Sortie
 .next/
-out/ 
+out/
 build/
 dist/
+*.tsbuildinfo
 
-# Environnement (TRÈS IMPORTANT)
-# On ne commit jamais les fichiers .env locaux qui contiennent des secrets
-.env
-.env.local
-.env.development.local
-.env.test.local
-.env.production.local
+# Environnement : tous les .env, sauf le modèle sans valeurs
+.env*
+!.env.example
 
-# Mais on peut commit le template (optionnel)
-# !.env.example
+# Tests et rapports
+coverage/
+playwright-report/
+test-results/
+.playwright-mcp/
 
 # Logs
 npm-debug.log*
@@ -35,5 +35,5 @@ pnpm-debug.log*
 .DS_Store
 Thumbs.db
 
-# Types (si tu utilises TypeScript)
+# Types
 next-env.d.ts

@@ -8,6 +8,7 @@ import prisma from "@/lib/prisma";
 import Btn from "@/ui/components/btns/btn";
 import Icon from "@/ui/components/illu/icon";
 import { sanitizeThumbnailPath } from "@/lib/security/validation";
+import { resolveProjectAgency } from "@/lib/projects/agency";
 
 //styles
 import "./lastProjectPart.css";
@@ -21,6 +22,7 @@ export default async function LastProjectPart() {
       name: true,
       slug: true,
       desc: true,
+      other_url: true,
       category: {
         select: {
           name: true,
@@ -42,6 +44,7 @@ export default async function LastProjectPart() {
   }
 
   const safeThumbPath = sanitizeThumbnailPath(latestProject.thumbnail?.path, "");
+  const agency = resolveProjectAgency(latestProject.other_url);
   const paragraphs = (latestProject.desc ?? "")
     .split(/\n\n+/)
     .map((paragraph) => paragraph.trim())
@@ -52,6 +55,17 @@ export default async function LastProjectPart() {
       <div className="container">
         <div className="last-project-box">
           <div className="image-container">
+            {agency && (
+              <div className="last-project-agency" title={`Agence ${agency.name}`}>
+                <Image
+                  src={agency.logoPath}
+                  alt={`Logo Agence ${agency.name}`}
+                  width={22}
+                  height={22}
+                />
+                <span>{agency.name}</span>
+              </div>
+            )}
             {safeThumbPath ? (
               <Image
                 src={safeThumbPath}

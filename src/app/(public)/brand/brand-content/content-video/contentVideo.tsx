@@ -6,15 +6,40 @@ import Image from "next/image";
 import Btn from "@/ui/components/btns/btn";
 import Icon from "@/ui/components/illu/icon";
 import Iframe from "@/ui/components/iframe/iframe";
-import { BRAND_SHOWCASE_ITEMS } from "./contants";
+import { sanitizeThumbnailPath, sanitizeUrl } from "@/lib/security/validation";
 
 import "./contentVideo.css";
 
-export default function ContentVideo() {
+export interface BrandShowcaseProduct {
+  id: number;
+  name: string;
+  collection: string;
+  productImg: string;
+  posterImg: string;
+  videoUrl: string;
+  desc: string;
+}
+
+interface ContentVideoProps {
+  products: BrandShowcaseProduct[];
+  instagramUrl?: string;
+}
+
+export default function ContentVideo({
+  products,
+  instagramUrl = "https://instagram.com/cliverproject",
+}: ContentVideoProps) {
   const [activeIdx, setActiveIdx] = useState(0);
 
-  const activeItem =
-    BRAND_SHOWCASE_ITEMS[activeIdx] ?? BRAND_SHOWCASE_ITEMS[0];
+  if (products.length === 0) {
+    return null;
+  }
+
+  const activeItem = products[activeIdx] ?? products[0];
+  const safeInstagramUrl = sanitizeUrl(
+    instagramUrl,
+    "https://instagram.com/cliverproject",
+  );
 
   return (
     <section className="bottom content-video">
@@ -32,11 +57,12 @@ export default function ContentVideo() {
             role="tablist"
             aria-label="Sélection des pièces CLIVER"
           >
-            {BRAND_SHOWCASE_ITEMS.map((item, idx) => {
+            {products.map((item, idx) => {
               const isActive = idx === activeIdx;
+              const indexLabel = String(idx + 1).padStart(2, "0");
               return (
                 <button
-                  key={item.index}
+                  key={item.id}
                   type="button"
                   role="tab"
                   aria-selected={isActive}
@@ -45,16 +71,16 @@ export default function ContentVideo() {
                 >
                   <div className="showcase-thumb">
                     <Image
-                      src={item.product}
+                      src={sanitizeThumbnailPath(item.productImg)}
                       alt={item.name}
                       width={92}
                       height={92}
                     />
                   </div>
                   <div className="showcase-meta">
-                    <span className="showcase-index">{item.index}</span>
+                    <span className="showcase-index">{indexLabel}</span>
                     <span className="showcase-name">{item.name}</span>
-                    <span className="showcase-sub">{item.sub}</span>
+                    <span className="showcase-sub">{item.collection}</span>
                   </div>
                   <span className="showcase-arrow" aria-hidden="true">
                     →
@@ -68,7 +94,7 @@ export default function ContentVideo() {
             <div className="stage-player">
               <Iframe
                 key={activeItem.videoUrl}
-                src={activeItem.videoUrl}
+                src={sanitizeUrl(activeItem.videoUrl)}
                 width={300}
                 height={533}
               />
@@ -77,7 +103,7 @@ export default function ContentVideo() {
             <div className="stage-details">
               <div className="stage-product-box">
                 <Image
-                  src={activeItem.product}
+                  src={sanitizeThumbnailPath(activeItem.productImg)}
                   alt={activeItem.name}
                   width={220}
                   height={220}
@@ -86,7 +112,7 @@ export default function ContentVideo() {
               <h4>{activeItem.name}</h4>
               <p>{activeItem.desc}</p>
               <span className="stage-credit">@made by @leomurail</span>
-              <Btn path="https://instagram.com/cliverproject" color="blue">
+              <Btn path={safeInstagramUrl} color="blue">
                 Voir sur Instagram
                 <Icon picked="instagram" />
               </Btn>

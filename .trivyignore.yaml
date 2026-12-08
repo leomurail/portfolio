@@ -1,0 +1,12 @@
+# Exceptions aux scans trivy (CI et scan planifié). Une exception = une faille acceptée
+# en connaissance de cause, JAMAIS un moyen de faire passer la CI.
+#
+# Chaque entrée : identifiant, raison (statement) et date d'expiration (expired_at).
+# À expiration, trivy bloque de nouveau : on réévalue au lieu d'oublier.
+
+vulnerabilities:
+  # - id: CVE-2026-12345
+  #   statement: "Code vulnérable non atteignable : fonction X jamais appelée (vérifié le 2026-10-13)"
+  #   expired_at: 2026-12-31
+  #   paths:
+  #     - "pnpm-lock.yaml"

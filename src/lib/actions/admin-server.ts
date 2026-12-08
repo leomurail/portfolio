@@ -201,7 +201,7 @@ export async function projectSave(
     const result = await AdminProjectService.save(admin, formData, id);
     if (result.success) {
       revalidatePath("/admin/projects");
-      revalidatePath("/projects");
+      revalidatePath("/projects", "layout");
       revalidatePath("/");
     }
     return result;
@@ -216,7 +216,7 @@ export async function projectDelete(id: number): Promise<CrudActionResult> {
     const result = await AdminProjectService.delete(admin, id);
     if (result.success) {
       revalidatePath("/admin/projects");
-      revalidatePath("/projects");
+      revalidatePath("/projects", "layout");
       revalidatePath("/");
     }
     return result;

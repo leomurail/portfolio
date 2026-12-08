@@ -8,11 +8,13 @@ export default function AboutHero() {
         <div className="content-hero">
           <div className="titles">
             <h2 className="title-small">À propos</h2>
-            <h1 className="title-large">Mon histoire</h1>
+            <h1 className="title-large">Mon parcours</h1>
           </div>
           <p className="description">
-            Je m'appelle Léo Murail et voici comment mon aventure a commencé. 
-            Découvrez mon parcours, mes compétences et ma passion pour le digital.
+            Je m&apos;appelle Léo Murail, Concepteur Développeur d&apos;Applications
+            (RNCP 6). De mes premiers prototypes à l&apos;architecture fullstack
+            et ma transition vers le DevOps et la cybersécurité, voici mon
+            parcours et ma façon de construire.
           </p>
         </div>
       </div>

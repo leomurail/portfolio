@@ -9,12 +9,13 @@ export default function Hero() {
       <div className="container">
         <div className="hero-content-box">
           <div className="hero-titles">
-            <p className="hero-subtitle">Mes projets</p>
-            <h1 className="hero-main-title">Professionnels</h1>
+            <p className="hero-subtitle">Portfolio</p>
+            <h1 className="hero-main-title">Mes projets</h1>
           </div>
           <p className="hero-description">
-            Découvrez une sélection de mes travaux réalisés dans le cadre
-            professionnel, alliant expertise technique et vision créative.
+            Sélection de réalisations concrètes en entreprise et en formation :
+            conception logicielle, moteurs de rendu, conteneurisation Docker,
+            pipelines CI/CD et sécurité applicative.
           </p>
         </div>
       </div>

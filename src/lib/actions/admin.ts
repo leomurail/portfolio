@@ -16,6 +16,42 @@ import {
   projectSave,
   projectDelete,
 } from "./admin-server";
+import {
+  journeyGetAll,
+  journeyGetById,
+  journeySave,
+  journeyDelete,
+  skillGetAll,
+  skillGetById,
+  skillSaveCategory,
+  skillDeleteCategory,
+  skillSaveTool,
+  skillDeleteTool,
+  workProcessGetAll,
+  workProcessGetById,
+  workProcessSave,
+  workProcessDelete,
+  faqGetAll,
+  faqGetById,
+  faqSave,
+  faqDelete,
+  brandProductGetAll,
+  brandProductGetById,
+  brandProductSave,
+  brandProductDelete,
+  contactGetSettings,
+  contactSaveSettings,
+  socialLinkGetAll,
+  socialLinkSave,
+  socialLinkDelete,
+  socialLinkReorder,
+  contactReasonGetAll,
+  contactReasonSave,
+  contactReasonDelete,
+  contactReasonReorder,
+  legalPageGetAll,
+  legalPageSave,
+} from "./admin-content-server";
 
 export const CategoryActions = {
   getAll: categoryGetAll,
@@ -43,4 +79,59 @@ export const ProjectActions = {
   getById: projectGetById,
   save: projectSave,
   delete: projectDelete,
+};
+
+export const JourneyActions = {
+  getAll: journeyGetAll,
+  getById: journeyGetById,
+  save: journeySave,
+  delete: journeyDelete,
+};
+
+export const SkillActions = {
+  getAll: skillGetAll,
+  getById: skillGetById,
+  saveCategory: skillSaveCategory,
+  deleteCategory: skillDeleteCategory,
+  saveTool: skillSaveTool,
+  deleteTool: skillDeleteTool,
+};
+
+export const WorkProcessActions = {
+  getAll: workProcessGetAll,
+  getById: workProcessGetById,
+  save: workProcessSave,
+  delete: workProcessDelete,
+};
+
+export const FaqActions = {
+  getAll: faqGetAll,
+  getById: faqGetById,
+  save: faqSave,
+  delete: faqDelete,
+};
+
+export const BrandActions = {
+  getProducts: brandProductGetAll,
+  getProductById: brandProductGetById,
+  saveProduct: brandProductSave,
+  deleteProduct: brandProductDelete,
+};
+
+export const ContactActions = {
+  getSettings: contactGetSettings,
+  saveSettings: contactSaveSettings,
+  getSocialLinks: socialLinkGetAll,
+  saveSocialLink: socialLinkSave,
+  deleteSocialLink: socialLinkDelete,
+  reorderSocialLinks: socialLinkReorder,
+  getReasons: contactReasonGetAll,
+  saveReason: contactReasonSave,
+  deleteReason: contactReasonDelete,
+  reorderReasons: contactReasonReorder,
+};
+
+export const LegalActions = {
+  getAll: legalPageGetAll,
+  save: legalPageSave,
 };

@@ -1,0 +1,77 @@
+# SERVEUR uniquement (docker stack deploy sur Docker Swarm). Le local utilise docker-compose.yml.
+#
+# Copié par le workflow dans /srv/portfolio/<env>/, à côté du .env écrit depuis l'Environment GitHub.
+# Les ${…} sont résolus au déploiement depuis le shell : deploy.sh charge le .env (env_load) et
+# exporte STACK_NAME, IMAGE_APP, IMAGE_TAG, APP_REPLICAS (stack_export dans scripts/lib/project.sh)
+# puis BASIC_AUTH_USERS et AUTH_MIDDLEWARE (auth_export dans scripts/lib/auth.sh).
+# Aucune valeur ici, et aucun port publié : tout passe par Traefik.
+
+services:
+  app:
+    image: ${IMAGE_APP}:${IMAGE_TAG}
+    # Même liste que dans docker-compose.yml
+    environment:
+      NODE_ENV: ${NODE_ENV}
+      HOSTNAME: ${HOSTNAME}
+      PORT: ${PORT}
+      NEXT_TELEMETRY_DISABLED: ${NEXT_TELEMETRY_DISABLED}
+      JWT_SECRET: ${JWT_SECRET}
+      DATABASE_URL: mysql://${MYSQL_USER}:${MYSQL_PASSWORD}@db:${MYSQL_PORT}/${MYSQL_DATABASE}
+    networks:
+      - traefik_proxy
+      - default
+    # Prêt seulement quand il répond : Swarm attend ce signal avant d'arrêter l'ancien conteneur
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q --spider http://127.0.0.1:$${PORT}/ || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+    deploy:
+      replicas: ${APP_REPLICAS}   # 0 au premier déploiement, le temps de créer la base (deploy.sh)
+      update_config:
+        parallelism: 1
+        delay: 10s
+        order: start-first        # le nouveau conteneur démarre avant l'arrêt de l'ancien
+        failure_action: rollback
+      rollback_config:
+        order: start-first
+      restart_policy:
+        condition: on-failure
+      labels:
+        - traefik.enable=true
+        - traefik.http.routers.${STACK_NAME}.rule=Host(`${DOMAIN_NAME}`)
+        - traefik.http.routers.${STACK_NAME}.entrypoints=${TRAEFIK_ENTRYPOINT}
+        - traefik.http.routers.${STACK_NAME}.tls.certresolver=${TRAEFIK_CERTRESOLVER}
+        - traefik.http.services.${STACK_NAME}.loadbalancer.server.port=${PORT}
+        # Basic Auth propre à cette stack (scripts/lib/auth.sh) : active si BASIC_AUTH_USER est rempli,
+        # sinon liste vide et middleware inutilisé (site public)
+        - traefik.http.middlewares.${STACK_NAME}-auth.basicauth.users=${BASIC_AUTH_USERS}
+        - traefik.http.routers.${STACK_NAME}.middlewares=${AUTH_MIDDLEWARE}
+
+  db:
+    image: mysql:${MYSQL_VERSION}
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+      MYSQL_DATABASE: ${MYSQL_DATABASE}
+      MYSQL_USER: ${MYSQL_USER}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD}
+    volumes:
+      - mysqldata:/var/lib/mysql
+    # Réseau interne seulement : jamais sur traefik_proxy
+    networks:
+      - default
+    deploy:
+      placement:
+        constraints:
+          - node.role == manager   # le volume est local à ce nœud
+
+volumes:
+  mysqldata:
+
+networks:
+  traefik_proxy:
+    external: true                 # créé par ansible-vps
+  default:
+    driver: overlay
+    attachable: true               # migrations, seed et mysqladmin ping via docker run --network

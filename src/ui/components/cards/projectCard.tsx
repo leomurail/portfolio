@@ -1,6 +1,8 @@
 //components
+import Image from "next/image";
 import Btn from "../btns/btn";
 import { sanitizeThumbnailPath, sanitizeUrl } from "@/lib/security/validation";
+import type { ProjectAgency } from "@/lib/projects/agency";
 
 //css
 import "./projectCard.css";
@@ -10,6 +12,7 @@ export interface props {
   size?: "m" | "l";
   title?: string;
   categoryName?: string;
+  agency?: ProjectAgency | null;
   tags?: {
     name: string;
     slug: string;
@@ -24,12 +27,14 @@ export interface props {
 }
 
 const EYE_ICON_SRC = "/img/icons/white/eye.svg";
+const MAX_VISIBLE_TAGS = 3;
 
 export default function ProjectCard({
   portrait = false,
   size,
   title,
   categoryName,
+  agency,
   tags = [],
   thumbnail,
   href,
@@ -43,11 +48,25 @@ export default function ProjectCard({
       } as React.CSSProperties)
     : undefined;
 
-  const validTags = (tags ?? []).filter((tag) => Boolean(tag?.name?.trim()));
+  const validTags = (tags ?? [])
+    .filter((tag) => Boolean(tag?.name?.trim()))
+    .map((tag, index) => ({
+      key: tag.slug || String(index),
+      label: tag.name.trim(),
+    }));
 
-  const tagsEl = validTags.map((param, index) => (
-    <li key={param.slug || index} className="project-card-tag-item">
-      <div className="project-card-tag">{param.name}</div>
+  if (categoryName?.trim() && validTags.length < MAX_VISIBLE_TAGS) {
+    validTags.push({
+      key: `cat-${categoryName.trim()}`,
+      label: categoryName.trim(),
+    });
+  }
+
+  const visibleTags = validTags.slice(0, MAX_VISIBLE_TAGS);
+
+  const tagsEl = visibleTags.map((item) => (
+    <li key={item.key} className="project-card-tag-item">
+      <div className="project-card-tag">{item.label}</div>
     </li>
   ));
 
@@ -68,18 +87,24 @@ export default function ProjectCard({
         <div className="project-card-bg-gradient"></div>
       </div>
 
+      {agency && (
+        <div className="project-card-agency" title={`Agence ${agency.name}`}>
+          <Image
+            src={agency.logoPath}
+            alt={`Logo Agence ${agency.name}`}
+            width={22}
+            height={22}
+            className="project-card-agency-logo"
+          />
+          <span>{agency.name}</span>
+        </div>
+      )}
+
       <div className="project-card-content">
         <div className="project-card-info">
           <h4 className="project-card-title">{displayTitle}</h4>
-          {(tagsEl.length > 0 || categoryName) && (
-            <ul className="project-card-tags-list">
-              {tagsEl}
-              {categoryName && (
-                <li className="project-card-tag-item">
-                  <div className="project-card-tag">{categoryName}</div>
-                </li>
-              )}
-            </ul>
+          {tagsEl.length > 0 && (
+            <ul className="project-card-tags-list">{tagsEl}</ul>
           )}
         </div>
         {safeHref && (

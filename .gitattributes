@@ -1,0 +1,11 @@
+# Fins de ligne normalisées : les scripts bash doivent rester en LF partout
+* text=auto eol=lf
+*.sh text eol=lf
+
+# Binaires
+*.{png,jpg,jpeg,gif,webp,avif,ico,pdf,woff,woff2,zip,gz} binary
+
+# Fichiers générés : repliés dans les diffs de PR
+pnpm-lock.yaml linguist-generated=true
+package-lock.json linguist-generated=true
+composer.lock linguist-generated=true

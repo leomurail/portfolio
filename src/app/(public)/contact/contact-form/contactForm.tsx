@@ -5,7 +5,34 @@ import Btn from "@/ui/components/btns/btn";
 
 import "./contactForm.css";
 
-export default function ContactForm() {
+export interface ContactReasonOption {
+  id: number;
+  value: string;
+  label: string;
+}
+
+interface ContactFormProps {
+  reasons?: ContactReasonOption[];
+}
+
+const DEFAULT_REASONS: ContactReasonOption[] = [
+  {
+    id: 1,
+    value: "alternance-devops",
+    label: "Opportunité d'alternance DevOps",
+  },
+  {
+    id: 2,
+    value: "echange-tech",
+    label: "Échange technique / Architecture & SaaS",
+  },
+  { id: 3, value: "cliver", label: "Marque CLIVER" },
+  { id: 4, value: "autre", label: "Autre" },
+];
+
+export default function ContactForm({ reasons = [] }: ContactFormProps) {
+  const options = reasons.length > 0 ? reasons : DEFAULT_REASONS;
+
   return (
     <div className="contact-form-col">
       <Form action="/contact" className="contact-form">
@@ -73,13 +100,14 @@ export default function ContactForm() {
             id="contact-demand"
             className="contact-select"
             name="demand"
-            defaultValue="dev-web"
+            defaultValue={options[0]?.value}
             required
           >
-            <option value="dev-web">Développement web</option>
-            <option value="design-da">Design &amp; Direction artistique</option>
-            <option value="cliver">Marque CLIVER</option>
-            <option value="autre">Autre</option>
+            {options.map((reason) => (
+              <option key={reason.id} value={reason.value}>
+                {reason.label}
+              </option>
+            ))}
           </select>
         </div>
 

@@ -1,5 +1,6 @@
 import { CategoryActions } from "@/lib/actions/admin";
 import { requireAdminOrRedirect } from "@/lib/security/session";
+import { DynamicIcon } from "@/ui/components/icons/dynamic-icon";
 import { Button } from "@/ui/components/ui/button";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -62,6 +63,19 @@ export default async function ViewCategoryPage({
                 ></div>
                 <p className="text-foreground">{category.color}</p>
               </div>
+            </div>
+            <div>
+              <p className="text-sm font-medium text-muted-foreground">Icône</p>
+              {category.icon ? (
+                <div className="flex items-center gap-2 mt-1">
+                  <DynamicIcon value={category.icon} size={20} />
+                  <span className="text-sm text-foreground">
+                    {category.icon}
+                  </span>
+                </div>
+              ) : (
+                <p className="text-muted-foreground text-sm">Aucune</p>
+              )}
             </div>
           </div>
         </CardContent>

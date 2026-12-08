@@ -1,20 +1,51 @@
-# Node
+# Fichiers qui n'entrent JAMAIS dans une image Docker.
+
+# Dépendances et résultats de construction (refaits dans l'image)
 node_modules
 .next
+out
 dist
+*.tsbuildinfo
 
-# Git
-.gitignore
+# Git et CI
 .git
+.github
+.gitignore
+.gitattributes
+.editorconfig
+.shellcheckrc
+.trivyignore.yaml
 
-# Docker
-docker/env
-docker/Dockerfile
-docker/docker-compose*
-docker-compose*
+# Configuration et secrets : tous les .env, sauf le modèle sans valeurs
+.env*
+!.env.example
 
-# Mac
+# Journaux
+*.log
+
+# Tests et rapports
+tests
+coverage
+test-results
+playwright-report
+
+# Documentation et rapports locaux
+docs
+lighthouse-*
+*.md
+
+# Éditeurs et outils IA
+.vscode
+.idea
+.claude
+.gemini
+.superpowers
+.playwright-mcp
 .DS_Store
 
-# Env
-.env*
+# Docker, déploiement et commandes locales (Docker lit toujours le Dockerfile, même exclu)
+docker
+docker-compose*
+docker-stack*
+Taskfile.yml
+scripts

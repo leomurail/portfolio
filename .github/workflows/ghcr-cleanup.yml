@@ -1,0 +1,25 @@
+name: Nettoyage ghcr.io
+
+# Supprime les anciennes versions d'images : garde les plus récentes de chaque paquet.
+# Les tags flottants (<env>) pointent toujours vers une version récente, donc gardée.
+
+on:
+  schedule:
+    - cron: '0 3 * * 0'   # dimanche 3 h UTC
+  workflow_dispatch:
+
+permissions:
+  packages: write
+
+jobs:
+  cleanup:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        suffix: ['', '-migrator']
+    steps:
+      - uses: actions/delete-package-versions@v5
+        with:
+          package-name: ${{ github.event.repository.name }}${{ matrix.suffix }}
+          package-type: container
+          min-versions-to-keep: ${{ vars.GHCR_KEEP_VERSIONS || 30 }}

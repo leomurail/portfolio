@@ -1,62 +1,141 @@
-version: "3"
+version: '3'
 
-dotenv: [".env"]
+# Les variables du .env sont lisibles dans les tâches ({{.MYSQL_USER}}…)
+dotenv: ['.env']
 
-vars:
-  APP_ENV: '{{.APP_ENV | default "local"}}'
-  ENV_ARG: "--env-file .env"
-  COMPOSE_BIN: "docker compose"
-  COMPOSE_CMD: '{{.COMPOSE_BIN}} -f ./docker-compose.yaml{{if eq .APP_ENV "local"}} -f ./docker/docker-compose.local.yaml{{end}}{{if eq .APP_ENV "prod"}} -f ./docker/docker-compose.prod.yaml{{end}} {{.ENV_ARG}}'
+# Commandes du développement LOCAL (docker-compose.yml).
+# Le serveur est déployé par le workflow GitHub ; ses commandes sont les scripts déposés dans
+# /srv/portfolio/<env>/scripts/.
+# Les commandes lint/test sont celles de la CI : un seul endroit à maintenir (package.json).
 
 tasks:
-  install:
-    desc: Setup environment and start containers
-    cmds:
-      - chmod +x ./docker/scripts/install.sh
-      - APP_ENV={{.APP_ENV}} ./docker/scripts/install.sh
+  default:
+    cmds: [task --list]
+    silent: true
 
-  destroy:
-    desc: Stop containers and remove environment
+  install:
+    desc: "Installe les dépendances et crée/complète le .env local (usage : task install [FORCE=true])"
+    vars:
+      FORCE_FLAG: '{{if eq .FORCE "true"}}--force{{end}}'
     cmds:
-      - chmod +x ./docker/scripts/destroy.sh
-      - APP_ENV={{.APP_ENV}} ./docker/scripts/destroy.sh
+      - ./scripts/install.sh {{.FORCE_FLAG}}
+
+  env:local:
+    desc: "Crée ou complète automatiquement le .env local depuis .env.example (usage : task env:local [FORCE=true])"
+    vars:
+      FORCE_FLAG: '{{if eq .FORCE "true"}}--force{{end}}'
+    cmds:
+      - ./scripts/env-local.sh {{.FORCE_FLAG}}
 
   up:
-    desc: Build and start containers
+    desc: Lance l'environnement local (code synchronisé par develop.watch)
     cmds:
-      - "{{.COMPOSE_CMD}} up -d"
+      - docker compose up --build --watch
 
   down:
-    desc: Stop and remove containers
+    desc: Arrête les conteneurs locaux
     cmds:
-      - "{{.COMPOSE_CMD}} down"
+      - docker compose down
 
-  start:
-    desc: Start containers
+  logs:
+    desc: "Journaux des conteneurs (usage : task logs -- app)"
     cmds:
-      - "{{.COMPOSE_CMD}} start"
+      - docker compose logs -f {{.CLI_ARGS}}
 
-  watch:
-    desc: Watch for changes
+  sh:
+    desc: Ouvre un shell dans le conteneur de l'application
+    interactive: true
     cmds:
-      - "{{.COMPOSE_CMD}} watch"
+      - docker compose exec app sh
 
-  stop:
-    desc: Stop containers
+  lint:
+    desc: Lint et types (comme la CI)
     cmds:
-      - "{{.COMPOSE_CMD}} stop"
+      - npm run lint
+      - npx tsc --noEmit
 
-  build:
-    desc: Build Images
-    cmds:
-      - "{{.COMPOSE_CMD}} build"
+  # --- Tests : unitaires → intégration → E2E (même ordre qu'en CI) ---------------
+  # Intégration et E2E tournent sur la base db-test (profil « test »), jamais sur la base de dev.
 
-  db-push:
-    desc: Push prisma schema to database
+  test:
+    desc: Tous les tests, dans l'ordre (unitaires, intégration avec couverture, E2E)
     cmds:
-      - "{{.COMPOSE_CMD}} exec app npx prisma db push"
+      - task: test:unit
+      - task: test:int
+      - task: test:e2e
 
-  clean:
-    desc: Stop containers and prune docker system
+  test:unit:
+    desc: Tests unitaires (rapides, sans base)
     cmds:
-      - "{{.COMPOSE_CMD}} down -v --remove-orphans"
+      - npx vitest run --project unit
+
+  test:int:
+    desc: Tests d'intégration + couverture (seuils du vitest.config), sur la base de test
+    deps: [_db-test]
+    env: &test_db
+      DATABASE_URL: mysql://{{.MYSQL_USER}}:{{.MYSQL_PASSWORD}}@localhost:{{.MYSQL_TEST_PORT}}/{{.MYSQL_TEST_DB}}
+    cmds:
+      - npx prisma db push
+      - npx vitest run --coverage
+
+  test:e2e:
+    desc: "Tests E2E sur l'application compilée (usage : task test:e2e -- --ui)"
+    deps: [_db-test]
+    env: *test_db
+    cmds:
+      - npx prisma db push
+      - node prisma/seed.ts
+      - npx playwright test {{.CLI_ARGS}}
+
+  _db-test:
+    internal: true
+    cmds:
+      - docker compose --profile test up -d --wait db-test
+
+  # --- Sécurité ------------------------------------------------------------------
+
+  audit:
+    desc: Failles HIGH/CRITICAL des dépendances (comme la CI)
+    cmds:
+      - ./scripts/ci/audit-deps.sh
+
+  # --- Base de données -----------------------------------------------------------
+
+  migrate:create:
+    desc: "Génère une migration SUR L'HÔTE, pour qu'elle soit versionnée (usage : task migrate:create NAME=ajout_x)"
+    requires:
+      vars: [NAME]
+    cmds:
+      - npx prisma migrate dev --name {{.NAME}}
+
+  migrate:
+    desc: Applique le schéma Prisma à la base locale
+    cmds:
+      - docker compose exec app npx prisma db push
+
+  seed:
+    desc: Remplit la base locale
+    cmds:
+      - docker compose exec app node prisma/seed.ts
+
+  clear:
+    desc: Supprime la base locale (volumes)
+    prompt: Supprimer les données locales (base) ?
+    cmds:
+      - docker compose down -v
+
+  destroy:
+    desc: Supprime TOUT l'environnement local (conteneurs, volumes, images)
+    prompt: Tout supprimer en local ?
+    cmds:
+      - ./scripts/destroy.sh
+
+  github:env:
+    desc: "Crée ou complète un Environment GitHub (usage : task github:env ENV=development|staging|production [FORCE=true])"
+    requires:
+      vars: [ENV]
+    vars:
+      FORCE_FLAG: '{{if eq .FORCE "true"}}--force{{end}}'
+    interactive: true
+    cmds:
+      - ./scripts/github-env.sh {{.ENV}} {{.FORCE_FLAG}}

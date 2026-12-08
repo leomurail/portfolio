@@ -67,6 +67,37 @@
   );
 }
 
+.project-card-agency {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  z-index: 6;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px 5px 6px;
+  background-color: rgba(255, 255, 255, 0.94);
+  border: 1px solid rgba(15, 15, 15, 0.12);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
+  pointer-events: none;
+}
+
+.project-card-agency-logo {
+  width: 22px;
+  height: 22px;
+  object-fit: contain;
+  display: block;
+}
+
+.project-card-agency span {
+  font-family: var(--font-main), sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1;
+  color: #0f0f0f;
+  letter-spacing: 0.04em;
+}
+
 /* Content layout */
 .project-card-content {
   position: relative;

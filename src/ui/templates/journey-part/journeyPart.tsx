@@ -5,10 +5,16 @@ import { useRef, useState, useEffect } from "react";
 import { useScroll } from "motion/react";
 
 // components
-import JourneyContent from "./content/journeyContent";
+import JourneyContent, {
+  type JourneyStepItem,
+} from "./content/journeyContent";
 import HScroll from "../anim/h-scroll/hScroll";
 
-export default function JourneyPart() {
+interface JourneyPartProps {
+  steps: JourneyStepItem[];
+}
+
+export default function JourneyPart({ steps }: JourneyPartProps) {
   const target = useRef<HTMLDivElement>(null);
   const [dynamicHeight, setDynamicHeight] = useState(3000);
 
@@ -28,23 +34,30 @@ export default function JourneyPart() {
     resizeObserver.observe(container);
     window.addEventListener("resize", updateHeight);
 
-    // Premier calcul
     updateHeight();
 
     return () => {
       resizeObserver.disconnect();
       window.removeEventListener("resize", updateHeight);
     };
-  }, []);
+  }, [steps]);
 
   const { scrollYProgress } = useScroll({
     target: target,
     offset: ["start start", "end end"],
   });
 
+  if (steps.length === 0) {
+    return null;
+  }
+
   return (
     <HScroll height={dynamicHeight} ref={target}>
-      <JourneyContent scrollY={scrollYProgress} target={target} />
+      <JourneyContent
+        scrollY={scrollYProgress}
+        target={target}
+        steps={steps}
+      />
     </HScroll>
   );
 }

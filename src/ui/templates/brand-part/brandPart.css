@@ -38,6 +38,7 @@
   grid-area: hero;
   aspect-ratio: 21 / 9;
   min-height: 400px;
+  padding: clamp(20px, 3vw, 40px);
 }
 
 .item-model {
@@ -48,6 +49,7 @@
 .item-collection {
   grid-area: collection;
   aspect-ratio: 1.5 / 1;
+  padding: clamp(20px, 3vw, 36px);
 }
 
 .bg-image {
@@ -67,25 +69,34 @@
   flex-direction: column;
   align-items: center;
   gap: 20px;
+  width: 100%;
+  max-width: 100%;
 }
 
 .main-logo {
-  width: 35vw;
-  max-width: 600px;
+  width: min(35vw, 560px);
+  max-width: 85%;
+  height: auto;
 }
 
 .slogan {
-  width: 28vw;
-  max-width: 500px;
+  width: min(28vw, 460px);
+  max-width: 75%;
+  height: auto;
 }
 
 /* Model Item */
 .model-image {
   position: absolute;
   bottom: 0;
-  height: 110%;
+  left: 50%;
+  transform: translateX(-50%);
+  height: 95%;
+  max-height: 100%;
+  max-width: 92%;
   width: auto;
   object-fit: contain;
+  object-position: bottom center;
   z-index: 1;
 }
 
@@ -96,24 +107,39 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 30px;
+  justify-content: center;
+  gap: clamp(12px, 2vw, 24px);
   width: 100%;
+  height: 100%;
 }
 
 .collection-content p {
-  font-size: 3vw;
+  font-size: clamp(26px, 3vw, 46px);
+  line-height: 1.15;
   font-weight: 500;
+  text-align: center;
+  margin: 0;
+  flex-shrink: 0;
 }
 
 .product-display {
   display: flex;
-  gap: 4vw;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(12px, 2.5vw, 32px);
+  width: 100%;
+  flex: 1;
+  min-height: 0;
 }
 
 .product-display img {
-  height: 20vw;
-  max-height: 350px;
+  width: calc(50% - clamp(6px, 1.25vw, 16px));
+  max-width: 280px;
+  max-height: 100%;
+  height: auto;
+  aspect-ratio: 1 / 1;
   object-fit: contain;
+  display: block;
 }
 
 /* Actions */
@@ -143,16 +169,18 @@
   }
 
   .item-collection {
-    height: 500px;
+    height: auto;
+    min-height: 380px;
     aspect-ratio: auto;
   }
 
   .collection-content p {
-    font-size: 40px;
+    font-size: clamp(28px, 5vw, 40px);
   }
 
   .product-display img {
-    height: 250px;
+    max-width: 240px;
+    max-height: 240px;
   }
 }
 
@@ -182,7 +210,8 @@
 
   .item-collection {
     height: auto;
-    padding-block: 40px;
+    min-height: auto;
+    padding: 32px 20px;
   }
 
   .main-logo {
@@ -206,8 +235,8 @@
   }
 
   .product-display img {
-    height: auto;
-    width: 60vw;
-    max-width: 180px;
+    width: 65%;
+    max-width: 210px;
+    max-height: 210px;
   }
 }

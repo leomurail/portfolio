@@ -18,6 +18,7 @@ interface MockCategory {
   name: string;
   slug: string;
   color: string;
+  icon?: string | null;
 }
 
 interface MockTag {
@@ -93,9 +94,9 @@ function getMockDbStore(): MockDbStore {
   if (!globalForPrisma.mockDb) {
     globalForPrisma.mockDb = {
       categories: [
-        { id: 1, name: "Développement web", slug: "web-development", color: "#be45ff" },
-        { id: 2, name: "Design web", slug: "web-design", color: "#0045f3" },
-        { id: 3, name: "Design print", slug: "print-design", color: "#f2005a" },
+        { id: 1, name: "Développement web", slug: "web-development", color: "#be45ff", icon: "custom:code-editing" },
+        { id: 2, name: "Design web", slug: "web-design", color: "#0045f3", icon: "custom:web-design" },
+        { id: 3, name: "Design print", slug: "print-design", color: "#f2005a", icon: "custom:print-design" },
       ],
       tags: [
         { id: 1, name: "Next.js", slug: "nextjs" },
@@ -649,6 +650,7 @@ function createMockCategoriesDelegate() {
         name: args.data.name,
         slug: args.data.slug,
         color: args.data.color,
+        icon: args.data.icon ?? null,
       };
       store.categories.push(created);
       return { ...created };
@@ -949,6 +951,7 @@ function createMockPrisma(): PrismaClient {
     create: async (d?: { data?: Record<string, unknown> }) => d?.data ?? {},
     createMany: async () => ({ count: 0 }),
     update: async (d?: { data?: Record<string, unknown> }) => d?.data ?? {},
+    upsert: async (d?: { create?: Record<string, unknown> }) => d?.create ?? {},
     delete: async () => ({}),
     deleteMany: async () => ({ count: 0 }),
     count: async () => 0,

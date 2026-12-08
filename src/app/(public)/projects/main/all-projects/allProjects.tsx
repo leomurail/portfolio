@@ -69,6 +69,7 @@ export default function AllProjects({
         portrait={true}
         title={param.title}
         categoryName={param.categoryName}
+        agency={param.agency}
         tags={param.tags}
         thumbnail={param.thumbnail}
         href={param.url}

@@ -6,7 +6,8 @@ export const styles = {
   colors: ["var(--grey-color)", "var(--white-color)"],
 };
 
-const content = "Passionné par le monde du digital et de l'entrepreneuriat";
+const content =
+  "Concevoir, sécuriser et automatiser des architectures faites pour durer";
 const words = content.split(" ");
 const nbWords = words.length;
 

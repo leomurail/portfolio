@@ -12,6 +12,7 @@ import {
   TagSchema,
   ThumbnailSchema,
 } from "@/lib/security/validation";
+import { sanitizeProjectHtml } from "@/lib/security/html-sanitizer";
 
 export interface CrudActionResult {
   success: boolean;
@@ -51,6 +52,7 @@ export class AdminCategoryService {
       name: formData.get("name"),
       slug: formData.get("slug"),
       color: formData.get("color"),
+      icon: formData.get("icon"),
     });
 
     if (!parsed.success) {
@@ -220,6 +222,7 @@ export class AdminProjectService {
       slug: formData.get("slug"),
       url: formData.get("url"),
       desc: formData.get("desc") ?? "",
+      content: formData.get("content") ?? "",
       category_id: formData.get("category_id"),
       thumbnail_id: formData.get("thumbnail_id"),
     });
@@ -230,6 +233,11 @@ export class AdminProjectService {
         error: parsed.error.issues[0]?.message || "Données du projet invalides.",
       };
     }
+
+    const sanitizedData = {
+      ...parsed.data,
+      content: sanitizeProjectHtml(parsed.data.content),
+    };
 
     const rawTags = formData.getAll("tags");
     const parsedTagIds = TagIdsSchema.safeParse(rawTags);
@@ -244,9 +252,9 @@ export class AdminProjectService {
 
     if (rawId !== undefined && rawId !== null) {
       const id = PositiveIntIdSchema.parse(rawId);
-      await ProjectRepository.update(id, parsed.data, uniqueTagIds);
+      await ProjectRepository.update(id, sanitizedData, uniqueTagIds);
     } else {
-      await ProjectRepository.create(parsed.data, uniqueTagIds);
+      await ProjectRepository.create(sanitizedData, uniqueTagIds);
     }
 
     return { success: true };

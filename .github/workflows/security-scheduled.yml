@@ -1,0 +1,67 @@
+name: Sécurité (planifiée)
+
+# Une faille peut être publiée sans qu'aucun commit ne passe : on rescanne chaque nuit
+# le dépôt et les images réellement déployées. Les résultats (toutes gravités) vont dans
+# l'onglet Security ; le job échoue (notification) s'il trouve du HIGH ou du CRITICAL.
+
+on:
+  schedule:
+    - cron: '0 4 * * *'   # chaque nuit, 4 h UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  security-events: write
+  packages: read
+
+env:
+  IMAGE: ghcr.io/${{ github.repository }}
+
+jobs:
+  repository:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      # Rapport complet (MEDIUM et LOW compris) : signalé, ne bloque pas
+      - uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          scan-type: fs
+          format: sarif
+          output: trivy-fs.sarif
+          severity: CRITICAL,HIGH,MEDIUM,LOW
+          trivyignores: .trivyignore.yaml
+          exit-code: '0'
+      - uses: github/codeql-action/upload-sarif@v3
+        with:
+          sarif_file: trivy-fs.sarif
+          category: trivy-fs
+      # Seuil bloquant : HIGH et CRITICAL corrigeables
+      - uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          scan-type: fs
+          severity: CRITICAL,HIGH
+          ignore-unfixed: true
+          trivyignores: .trivyignore.yaml
+          exit-code: '1'
+
+  # Images en ligne : le tag flottant <env> pointe vers la version déployée
+  images:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        env: [development, staging, production]   # les environnements réellement déployés du projet
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          image-ref: ${{ env.IMAGE }}:${{ matrix.env }}
+          severity: CRITICAL,HIGH
+          ignore-unfixed: true
+          trivyignores: .trivyignore.yaml
+          exit-code: '1'

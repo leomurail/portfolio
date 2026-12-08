@@ -1,6 +1,9 @@
 //components
 import PartnerVideo from "./partner-video/partnerVideo";
-import ContentVideo from "./content-video/contentVideo";
+import ContentVideo, {
+  type BrandShowcaseProduct,
+} from "./content-video/contentVideo";
+import { BRAND_IDENTITY } from "@/lib/constants/brand";
 
 //fonts
 import { fonts } from "@/lib/fonts";
@@ -8,14 +11,19 @@ import { fonts } from "@/lib/fonts";
 //styles
 import "./brandContent.css";
 
-export default function BrandContent() {
+interface BrandContentProps {
+  products: BrandShowcaseProduct[];
+}
+
+export default function BrandContent({ products }: BrandContentProps) {
   return (
     <section id="brand-content" className="no-max-width">
       <div className="top">
         <div className="container">
           <div className="content">
             <h2>
-              La création de <span className={fonts.imperial.className}>contenu</span>
+              La création de{" "}
+              <span className={fonts.imperial.className}>contenu</span>
             </h2>
           </div>
         </div>
@@ -24,7 +32,10 @@ export default function BrandContent() {
         <PartnerVideo />
       </div>
 
-      <ContentVideo />
+      <ContentVideo
+        products={products}
+        instagramUrl={BRAND_IDENTITY.instagramUrl}
+      />
     </section>
   );
 }

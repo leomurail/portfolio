@@ -1,0 +1,6 @@
+# Les scripts chargent leurs bibliothèques par "$SCRIPT_DIR/lib/…" : shellcheck les suit
+# depuis le dossier du script (et depuis scripts/ pour scripts/ci/).
+# À placer à la racine du projet (shellcheck le cherche en remontant depuis chaque script).
+source-path=SCRIPTDIR
+source-path=SCRIPTDIR/..
+external-sources=true

@@ -10,6 +10,7 @@ import {
   TableRow,
 } from "@/ui/components/ui/table";
 import { DeleteCategoryButton } from "./delete-button";
+import { DynamicIcon } from "@/ui/components/icons/dynamic-icon";
 import Link from "next/link";
 
 export const dynamic = "force-dynamic";
@@ -33,6 +34,7 @@ export default async function AdminCategoriesPage() {
         <Table>
           <TableHeader>
             <TableRow>
+              <TableHead>Icône</TableHead>
               <TableHead>Nom</TableHead>
               <TableHead>Slug</TableHead>
               <TableHead>Couleur</TableHead>
@@ -43,7 +45,7 @@ export default async function AdminCategoriesPage() {
             {categories.length === 0 && (
               <TableRow>
                 <TableCell
-                  colSpan={4}
+                  colSpan={5}
                   className="text-center h-24 text-muted-foreground"
                 >
                   Aucune catégorie trouvée.
@@ -52,6 +54,15 @@ export default async function AdminCategoriesPage() {
             )}
             {categories.map((cat) => (
               <TableRow key={cat.id}>
+                <TableCell>
+                  {cat.icon ? (
+                    <div className="inline-flex h-8 w-8 items-center justify-center rounded-md border bg-muted/40">
+                      <DynamicIcon value={cat.icon} size={18} />
+                    </div>
+                  ) : (
+                    <span className="text-xs text-muted-foreground">—</span>
+                  )}
+                </TableCell>
                 <TableCell className="font-medium text-foreground">
                   {cat.name}
                 </TableCell>

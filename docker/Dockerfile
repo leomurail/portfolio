@@ -1,35 +1,59 @@
-#———————————————————————————————————————————#
-# BASE                                      #
-#———————————————————————————————————————————#
-FROM node:24-alpine AS base
+# Images du SERVEUR (development, staging, production), construites par le workflow GitHub.
+# Le développement local utilise docker/Dockerfile.local.
+#
+#   deps        dépendances (node_modules + client Prisma généré)
+#   builder     code + compilation        -> image des MIGRATIONS (target: builder)
+#   runner      site compilé, minimal     -> image de l'APPLICATION (target: runner)
+#
+# Aucun secret ni valeur d'exécution ici : tout arrive au démarrage par l'environnement du service.
 
+# Version fournie par la CI (vars.NODE_VERSION) ou le .env local, ex. 24.11.1 ; la variante
+# d'image (alpine) est un choix du Dockerfile, pas de l'environnement.
+ARG NODE_VERSION
+
+FROM node:${NODE_VERSION}-alpine AS base
+
+
+# --- deps : dépendances --------------------------------------------------------
+FROM base AS deps
+# libc6-compat : nécessaire à certains modules natifs sous Alpine (sharp, prisma…)
+# hadolint ignore=DL3018
+RUN apk add --no-cache libc6-compat
 WORKDIR /app
 
-COPY package*.json ./
+COPY package.json package-lock.json ./
 COPY prisma ./prisma/
+# postinstall exécute « prisma generate »
+RUN --mount=type=cache,id=npm,target=/root/.npm \
+  npm ci
 
-RUN npm install
 
+# --- builder : compilation (et image des migrations) --------------------------
+FROM base AS builder
+WORKDIR /app
+COPY --from=deps /app/node_modules ./node_modules
 COPY . .
 
-RUN npx prisma generate
+# Valeurs factices exigées par la compilation, définies le temps de cette seule commande
+RUN --mount=type=cache,id=next-cache,target=/app/.next/cache \
+  export DATABASE_URL="mysql://build:build@localhost:3306/build" \
+         JWT_SECRET="build-only-secret-at-least-32-chars-long" \
+         NEXT_TELEMETRY_DISABLED=1 && \
+  npm run build
 
-EXPOSE ${APP_PORT}
 
-#———————————————————————————————————————————#
-# DEV                                       #
-#———————————————————————————————————————————#
-FROM base AS development
+# --- runner : image de l'application ------------------------------------------
+FROM base AS runner
+WORKDIR /app
 
-CMD ["npm", "run", "dev"]
+COPY --from=builder --chown=node:node /app/public ./public
+# Dossier où Next.js écrit son cache runtime
+RUN mkdir -p .next && chown node:node .next
 
-#———————————————————————————————————————————#
-# PROD                                      #
-#———————————————————————————————————————————#
-FROM base AS build
-RUN npm run build
+COPY --from=builder --chown=node:node /app/.next/standalone ./
+COPY --from=builder --chown=node:node /app/.next/static ./.next/static
 
-FROM build AS production
 USER node
 
-CMD ["npm", "run", "start"]
+# Forme JSON : node reçoit directement SIGTERM et s'arrête proprement
+CMD ["node", "server.js"]

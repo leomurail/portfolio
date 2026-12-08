@@ -6,19 +6,24 @@ This is a personal portfolio web application built with modern web technologies,
 - **UI & Animations**: React 19, Framer Motion (`motion`), Three.js (`@react-three/fiber`, `@react-three/drei`)
 - **Styling**: Sass (`.css`)
 - **Database / ORM**: MySQL 8.0 with Prisma
-- **Infrastructure**: Dockerized, using `docker-compose` and Traefik for routing.
+- **Testing & Quality**: Vitest (`@vitest/coverage-v8`), Playwright, ESLint, TypeScript
+- **Infrastructure**: Docker Compose + `develop.watch` (local), Docker Swarm + Traefik (server), GitHub Actions CI/CD + `ghcr.io`
 - **Task Runner**: Task (`Taskfile.yml`)
 
 # Building and Running
 
-The project is primarily managed via Docker and the `task` CLI.
+The project is managed via Docker and the `task` CLI (see `docs/technique/` for full documentation).
 
-- **Initial Setup & Start**: `task install` (Sets up `.env` and starts containers)
-- **Start Detached**: `task up`
+- **Initial Setup**: `task install` (Checks tools, installs npm dependencies, copies `.env.example` to `.env`)
+- **Start Local Dev (with `develop.watch`)**: `task up`
 - **Stop Containers**: `task down`
-- **Watch mode**: `task watch`
-- **Database Push**: `task db-push` (Updates the local Prisma database schema)
-- **Clean / Destroy**: `task clean` or `task destroy`
+- **Logs / Shell**: `task logs -- app`, `task sh`
+- **Database Schema & Seed**: `task migrate` (`prisma db push`), `task migrate:create NAME=...`, `task seed`
+- **Lint & Types**: `task lint` (`npm run lint` + `tsc --noEmit`)
+- **Tests**: `task test` (`task test:unit`, `task test:int`, `task test:e2e`)
+- **Security Audit**: `task audit` (`./scripts/ci/audit-deps.sh`)
+- **Clean / Destroy**: `task clear` or `task destroy`
+- **GitHub Environments**: `task github:env ENV=development|staging|production`
 
 Standard Next.js commands are also available via `npm run dev`, `npm run build`, and `npm run start`.
 

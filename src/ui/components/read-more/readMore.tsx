@@ -1,34 +1,42 @@
 "use client";
 
-//npm
-import { useState } from "react";
+import { useId, useState } from "react";
+import { ChevronDown } from "lucide-react";
 
-//styles
 import "./readMore.css";
 
-interface props {
+interface ReadMoreProps {
   children: React.ReactNode;
-  height: number;
+  expandLabel?: string;
+  collapseLabel?: string;
 }
 
-export default function ReadMore({ children, height }: props) {
-  const [isReadMore, setIsReadMore] = useState(true);
-  const labels = ["[Lire plus...]", "[Lire moins]"];
+export default function ReadMore({
+  children,
+  expandLabel = "Lire la suite",
+  collapseLabel = "Réduire",
+}: ReadMoreProps) {
+  const [isExpanded, setIsExpanded] = useState(false);
+  const contentId = useId();
 
   return (
-    <div className="read-more" style={{ height: height + "px" }}>
+    <div className="read-more">
       <div
-        className={`content${isReadMore ? "" : " develop"}`}
-        style={{ height: height + "px" }}
+        id={contentId}
+        className={`read-more-panel${isExpanded ? " is-open" : ""}`}
+        aria-hidden={!isExpanded}
       >
-        {children}
+        <div className="read-more-body">{children}</div>
       </div>
       <button
         type="button"
         className="read-more-btn"
-        onClick={() => setIsReadMore((current) => !current)}
+        aria-expanded={isExpanded}
+        aria-controls={contentId}
+        onClick={() => setIsExpanded((current) => !current)}
       >
-        {isReadMore ? labels[0] : labels[1]}
+        <span>{isExpanded ? collapseLabel : expandLabel}</span>
+        <ChevronDown className="read-more-icon" aria-hidden="true" />
       </button>
     </div>
   );

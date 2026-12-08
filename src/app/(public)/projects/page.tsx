@@ -7,10 +7,13 @@ import Main from "./main/main";
 
 //types
 import { Project, Category } from "./type";
+import { resolveProjectAgency } from "@/lib/projects/agency";
 
 interface PageProps {
   searchParams?: Promise<{ category?: string }>;
 }
+
+export const dynamic = "force-dynamic";
 
 export default async function Page({ searchParams }: PageProps) {
   const resolvedSearchParams = searchParams ? await searchParams : undefined;
@@ -24,6 +27,7 @@ export default async function Page({ searchParams }: PageProps) {
       select: {
         name: true,
         url: true,
+        other_url: true,
         slug: true,
         tags_join: {
           select: {
@@ -51,6 +55,7 @@ export default async function Page({ searchParams }: PageProps) {
     url: "/projects/" + param.slug,
     category: param.category?.slug ?? "",
     categoryName: param.category?.name ?? undefined,
+    agency: resolveProjectAgency(param.other_url),
     color: param.category?.color ?? "#0045f3",
     title: param.name,
     thumbnail: param.thumbnail ?? null,
@@ -66,6 +71,7 @@ export default async function Page({ searchParams }: PageProps) {
     name: param.name,
     slug: param.slug,
     color: param.color,
+    icon: param.icon ?? null,
   }));
 
   if (categories.length > 0) {

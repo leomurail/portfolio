@@ -91,6 +91,7 @@ export default async function ProjectPart() {
               <ProjectCat
                 title={category.name}
                 slug={category.slug}
+                icon={category.icon}
                 projects={category.projects ?? []}
               />
             </li>

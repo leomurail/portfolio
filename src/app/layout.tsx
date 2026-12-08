@@ -14,7 +14,7 @@ interface props {
 
 export default async function RootLayout({ children }: props) {
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html lang="fr" suppressHydrationWarning>
       <body suppressHydrationWarning>
         {children}
       </body>

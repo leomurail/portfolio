@@ -19,9 +19,12 @@ export default function Summary() {
       <h1 className={fonts.imperial.className}>LEO MURAIL</h1>
       <h2>PORTFOLIO</h2>
       <p>
-        Je ne suis pas du genre à me contenter de ce que j’ai déjà, mais plutôt
-        à aller plus loin dans mes objectifs. Ma seule raison de rater c’est
-        pour mieux faire par la suite.
+        Développeur Fullstack &amp; Concepteur d&apos;Applications (CDA RNCP 6) — En
+        transition vers le DevOps &amp; la Cybersécurité. Issu
+        d&apos;expériences en développement frontend et fullstack, je
+        m&apos;oriente vers la conception logicielle, l&apos;automatisation et
+        les bonnes pratiques sécurité. À la recherche d&apos;une alternance DevOps
+        pour mon MSc Cloud &amp; Cybersécurité à Epitech.
       </p>
       <ComponentList array={summaryBtns} Comp={Btn} className="btns" />
     </div>

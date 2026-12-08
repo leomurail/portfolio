@@ -6,12 +6,7 @@ import { CategoryActions } from "@/lib/actions/admin";
 import { Button } from "@/ui/components/ui/button";
 import { Input } from "@/ui/components/ui/input";
 import { Label } from "@/ui/components/ui/label";
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-} from "@/ui/components/ui/card";
+import { IconPicker } from "@/ui/components/admin/icon-picker";
 
 interface CategoryFormProps {
   category?: {
@@ -19,6 +14,7 @@ interface CategoryFormProps {
     name: string;
     slug: string;
     color: string;
+    icon?: string | null;
   };
 }
 
@@ -79,6 +75,13 @@ export function CategoryForm({ category }: CategoryFormProps) {
           className="h-10"
         />
       </div>
+
+      <IconPicker
+        name="icon"
+        defaultValue={category?.icon}
+        allowEmpty
+        label="Icône de la catégorie"
+      />
 
       {error && <p className="text-sm text-destructive font-medium">{error}</p>}
 

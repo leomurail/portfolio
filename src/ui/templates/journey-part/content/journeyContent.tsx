@@ -14,49 +14,31 @@ import Clock from "../clock/clock";
 //styles
 import "./journeyContent.css";
 
-interface props {
-  scrollY: MotionValue<number>;
-  target: RefObject<HTMLElement | null>;
+export interface JourneyStepItem {
+  id: number;
+  period: string;
+  date: string;
+  title: string;
+  desc: string;
 }
 
-const JOURNEY_STEPS = [
-  {
-    period: "2020-2023 — Lycée",
-    date: "2020-2023",
-    title: "Lycée Notre-Dame Challans",
-    desc: "J’ai passé 3 ans en bac général scientifique (Maths, Physique-Chimie, SVT). J’étais très intéressé par ces domaines, et mes notes le reflétaient, car j’avais environ 15 de moyenne générale. Mais à ce moment-là, ma volonté de devenir ingénieur se transformait petit à petit, car je découvrais le monde du digital.",
-  },
-  {
-    period: "2023 — My Digital School",
-    date: "2023",
-    title: "Rentrée à My Digital School - Bachelor cycle web et multimédia",
-    desc: "Alors que tout le monde se dirigeait vers PARCOURSUP, j’ai décidé d’emprunter un chemin différent. J’ai donc visité des écoles dans le domaine qui me plaisait, et c’est ainsi que j’ai découvert My Digital School. Je suis maintenant en Bachelor 2 dans cette école.",
-  },
-  {
-    period: "Janvier 2024 — CLIVER",
-    date: "Janvier 2024",
-    title:
-      "Création de ma micro-entreprise - Pour ma marque de vêtements CLIVER",
-    desc: "Mon premier projet professionnel concret est ma marque de vêtements nommée CLIVER, une marque de streetwear dont le slogan est Self Evolution Begins, l’évolution de soi. Autrement dit, c’est une marque basée sur le développement personnel dans l’univers du streetwear.",
-  },
-];
+interface Props {
+  scrollY: MotionValue<number>;
+  target: RefObject<HTMLElement | null>;
+  steps: JourneyStepItem[];
+}
 
-export default function JourneyContent({ scrollY, target }: props) {
+export default function JourneyContent({ scrollY, target, steps }: Props) {
   const [xRange, setXRange] = useState(0);
-  const [currentPeriod, setCurrentPeriod] = useState(
-    JOURNEY_STEPS[0]?.period ?? "",
-  );
+  const [currentPeriod, setCurrentPeriod] = useState(steps[0]?.period ?? "");
 
   const x = useTransform(scrollY, [0, 1], [0, -xRange]);
 
   useMotionValueEvent(scrollY, "change", (latest) => {
-    if (JOURNEY_STEPS.length === 0) return;
+    if (steps.length === 0) return;
     const clamped = Math.min(1, Math.max(0, latest));
-    const idx = Math.min(
-      JOURNEY_STEPS.length - 1,
-      Math.floor(clamped * JOURNEY_STEPS.length),
-    );
-    const nextPeriod = JOURNEY_STEPS[idx]?.period ?? "";
+    const idx = Math.min(steps.length - 1, Math.floor(clamped * steps.length));
+    const nextPeriod = steps[idx]?.period ?? "";
     setCurrentPeriod((prev) => (prev === nextPeriod ? prev : nextPeriod));
   });
 
@@ -64,17 +46,23 @@ export default function JourneyContent({ scrollY, target }: props) {
     const el = target.current?.querySelector(".all-dates .scroll-container");
 
     const updateRange = () => {
-      if (el) {
-        setXRange(Math.max(0, el.scrollWidth - window.innerWidth));
+      if (!el) return;
+      const items = el.querySelectorAll<HTMLElement>(".timeline-date");
+      if (items.length <= 1) {
+        setXRange(0);
+        return;
       }
+      const firstItem = items[0];
+      const lastItem = items[items.length - 1];
+      setXRange(Math.max(0, lastItem.offsetLeft - firstItem.offsetLeft));
     };
 
     updateRange();
     window.addEventListener("resize", updateRange);
     return () => window.removeEventListener("resize", updateRange);
-  }, [target]);
+  }, [target, steps]);
 
-  if (JOURNEY_STEPS.length === 0) {
+  if (steps.length === 0) {
     return null;
   }
 
@@ -95,9 +83,9 @@ export default function JourneyContent({ scrollY, target }: props) {
         </div>
         <div className="all-dates">
           <motion.div className="scroll-container" style={{ x }}>
-            {JOURNEY_STEPS.map((step, index) => (
+            {steps.map((step) => (
               <TimelineDate
-                key={index}
+                key={step.id}
                 date={step.date}
                 title={step.title}
                 desc={step.desc}

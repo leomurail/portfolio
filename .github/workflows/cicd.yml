@@ -1,0 +1,363 @@
+name: CI/CD
+
+# Branche -> environnement (défini UNE fois, job context) :
+#   develop -> development   release-* -> staging   main -> production
+#   (feature-*, fix-*, hotfix-* : CI sur pull request, sans déploiement)
+#
+#   security ─┐               ┌► test-integration ─┐
+#   quality  ─┴─► test-unit ──┤                    ├─► build ─────────► deploy
+#                             └► test-e2e ─────────┤   (scan image,     (runner VPS)
+#   codeql ────────────────────────────────────────┘    puis ghcr.io)
+#   context (env, tag, déployer ?) alimente build et deploy
+# Sécurité : CRITICAL et HIGH bloquent ; MEDIUM et LOW sont signalés (onglet Security, scan planifié
+# security-scheduled.yml). Exceptions justifiées et datées dans .trivyignore.yaml.
+# Tests : unitaires d'abord (retour rapide), puis intégration (couverture >= seuils) et E2E.
+# Pull request : tout sauf build et deploy.
+# Prérequis : Environments GitHub (task github:env ENV=<env>), variables de dépôt
+# (NODE_VERSION, MYSQL_VERSION), runner self-hosted étiqueté au nom du dépôt.
+
+on:
+  push:
+    branches: [main, 'release-*', develop]
+    paths-ignore: ['docs/**', '**/*.md']
+  pull_request:
+    branches: [main, 'release-*', develop]
+    paths-ignore: ['docs/**', '**/*.md']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  REGISTRY: ghcr.io
+  IMAGE: ghcr.io/${{ github.repository }}
+  DOCKERFILE: docker/Dockerfile
+  NODE_VERSION: ${{ vars.NODE_VERSION }}
+
+jobs:
+  # Seule source pour : environnement cible, tag d'image, déployer ou non
+  context:
+    runs-on: ubuntu-latest
+    outputs:
+      env: ${{ steps.ctx.outputs.env }}
+      tag: ${{ steps.ctx.outputs.tag }}
+      deploy: ${{ steps.ctx.outputs.deploy }}
+    steps:
+      - id: ctx
+        run: |
+          case "$GITHUB_REF_NAME" in
+            main)      env=production ;;
+            release-*) env=staging ;;
+            develop)   env=development ;;
+            *)         env="" ;;
+          esac
+          deploy=false
+          [[ -n $env && $GITHUB_EVENT_NAME != pull_request ]] && deploy=true
+          {
+            echo "env=$env"
+            echo "tag=${env:-pr}-${GITHUB_SHA::7}"
+            echo "deploy=$deploy"
+          } >> "$GITHUB_OUTPUT"
+
+  # Secrets, dépendances (selon les lockfiles présents), fichiers Docker
+  security:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      security-events: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0   # gitleaks parcourt tout l'historique
+      - uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      # Dépendances (tous lockfiles), Dockerfile, IaC : bloque sur HIGH/CRITICAL corrigeables
+      - uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          scan-type: fs
+          severity: CRITICAL,HIGH
+          ignore-unfixed: true
+          trivyignores: .trivyignore.yaml
+          format: sarif
+          output: trivy-fs.sarif
+          exit-code: '1'
+      - if: always()
+        uses: github/codeql-action/upload-sarif@v3
+        with:
+          sarif_file: trivy-fs.sarif
+          category: trivy-fs
+
+      # Audit natif du gestionnaire de paquets (second avis, même seuil)
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+      - run: bash scripts/ci/audit-deps.sh
+        env:
+          AUDIT_LEVEL: high
+
+      - uses: hadolint/hadolint-action@v3.1.0
+        with:
+          dockerfile: 'Dockerfile*'
+          recursive: true
+
+      # PR : refuse l'ajout d'une dépendance vulnérable ou à licence interdite
+      - if: github.event_name == 'pull_request'
+        uses: actions/dependency-review-action@v4
+        with:
+          fail-on-severity: high
+
+  # Analyse du code lui-même (JS/TS)
+  codeql:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      security-events: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: github/codeql-action/init@v3
+        with:
+          languages: javascript-typescript
+          queries: security-extended
+      - uses: github/codeql-action/analyze@v3
+
+  quality:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npx tsc --noEmit
+      - name: Scripts shell
+        run: shellcheck scripts/*.sh scripts/lib/*.sh scripts/ci/*.sh
+      - name: Workflows
+        uses: raven-actions/actionlint@v2
+      - name: Fichiers Docker (avec un .env factice tiré de .env.example)
+        run: |
+          sed -E 's/^([A-Z0-9_]+)=$/\1=1/' .env.example > .env   # 1 : valide comme port, tag ou texte
+          export STACK_NAME=ci IMAGE_APP=ci IMAGE_TAG=ci APP_REPLICAS=1 BASIC_AUTH_USERS='' AUTH_MIDDLEWARE=''
+          docker compose config -q
+          docker compose -f docker-stack.yml config -q
+
+  # Rapides, sans base : premier retour en cas de régression
+  test-unit:
+    needs: [security, quality]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+      - run: npm ci
+      - run: npx vitest run --project unit
+
+  # Vraie base + couverture sur unit + intégration : échoue sous les seuils du vitest.config.
+  test-integration:
+    needs: test-unit
+    runs-on: ubuntu-latest
+    services:
+      db:
+        image: mysql:${{ vars.MYSQL_VERSION }}
+        env:
+          MYSQL_ROOT_PASSWORD: ci
+          MYSQL_DATABASE: ci_test
+          MYSQL_USER: ci
+          MYSQL_PASSWORD: ci
+        ports: ['3306:3306']
+        options: >-
+          --health-cmd="mysqladmin ping -h localhost -u root -pci --silent"
+          --health-interval=5s --health-timeout=3s --health-retries=15
+    env:
+      DATABASE_URL: mysql://ci:ci@localhost:3306/ci_test
+      JWT_SECRET: ci-test-secret-at-least-32-characters-long
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+      - run: npm ci
+      - run: npx prisma db push
+      - run: npx vitest run --coverage
+      - name: Couverture dans le résumé du run
+        if: always()
+        run: |
+          [[ -f coverage/coverage-summary.json ]] || exit 0
+          jq -r '.total | "| Lignes | Branches | Fonctions |\n|---|---|---|\n| \(.lines.pct) % | \(.branches.pct) % | \(.functions.pct) % |"' \
+            coverage/coverage-summary.json >> "$GITHUB_STEP_SUMMARY"
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage
+          path: coverage/
+
+  # Parcours réels sur l'application compilée, base de test remplie par le seed
+  test-e2e:
+    needs: test-unit
+    runs-on: ubuntu-latest
+    services:
+      db:
+        image: mysql:${{ vars.MYSQL_VERSION }}
+        env:
+          MYSQL_ROOT_PASSWORD: ci
+          MYSQL_DATABASE: ci_test
+          MYSQL_USER: ci
+          MYSQL_PASSWORD: ci
+        ports: ['3306:3306']
+        options: >-
+          --health-cmd="mysqladmin ping -h localhost -u root -pci --silent"
+          --health-interval=5s --health-timeout=3s --health-retries=15
+    env:
+      DATABASE_URL: mysql://ci:ci@localhost:3306/ci_test
+      JWT_SECRET: ci-test-secret-at-least-32-characters-long
+      PORT: 3000
+      NEXT_TELEMETRY_DISABLED: 1
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+      - run: npm ci
+      - name: Version de Playwright (clé du cache des navigateurs)
+        id: pw
+        run: echo "version=$(npx playwright --version | awk '{print $2}')" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ steps.pw.outputs.version }}
+      - run: npx playwright install --with-deps chromium
+      - run: npx prisma db push
+      - run: node prisma/seed.ts
+      - run: npx playwright test
+      - if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: playwright-report/
+
+  build:
+    if: needs.context.outputs.deploy == 'true'
+    needs: [context, codeql, test-integration, test-e2e]
+    runs-on: ubuntu-latest
+    environment: ${{ needs.context.outputs.env }}
+    permissions:
+      contents: read
+      packages: write
+      security-events: write
+    strategy:
+      matrix:
+        # Une entrée par image (le contexte env n'est pas lisible ici : suffixe du nom)
+        include:
+          - { image: app, target: runner, suffix: '' }
+          - { image: migrator, target: builder, suffix: '-migrator' }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/login-action@v3
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      # 1. Construire sans publier, pour scanner l'image avant qu'elle n'atteigne le registre
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: ${{ env.DOCKERFILE }}
+          target: ${{ matrix.target }}
+          load: true
+          tags: scan:${{ matrix.image }}
+          build-args: |
+            NODE_VERSION=${{ env.NODE_VERSION }}
+          cache-from: type=gha,scope=${{ needs.context.outputs.env }}-${{ matrix.image }}
+      # 2. Paquets système de l'image (alpine…) que le scan des fichiers ne voit pas
+      - uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          image-ref: scan:${{ matrix.image }}
+          severity: CRITICAL,HIGH
+          ignore-unfixed: true
+          trivyignores: .trivyignore.yaml
+          exit-code: '1'
+      # 3. Publier : mêmes couches, servies par le cache (pas de seconde compilation)
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: ${{ env.DOCKERFILE }}
+          target: ${{ matrix.target }}
+          push: true
+          build-args: |
+            NODE_VERSION=${{ env.NODE_VERSION }}
+          tags: |
+            ${{ env.IMAGE }}${{ matrix.suffix }}:${{ needs.context.outputs.tag }}
+            ${{ env.IMAGE }}${{ matrix.suffix }}:${{ needs.context.outputs.env }}
+          labels: org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
+          cache-from: type=gha,scope=${{ needs.context.outputs.env }}-${{ matrix.image }}
+          cache-to: type=gha,scope=${{ needs.context.outputs.env }}-${{ matrix.image }},mode=max
+
+  deploy:
+    if: needs.context.outputs.deploy == 'true'
+    needs: [context, build]
+    runs-on: [self-hosted, '${{ github.event.repository.name }}']
+    environment:
+      name: ${{ needs.context.outputs.env }}
+      url: https://${{ vars.DOMAIN_NAME }}
+    concurrency:
+      group: deploy-${{ needs.context.outputs.env }}
+      cancel-in-progress: false
+    env:
+      STACK_DIR: /srv/${{ github.event.repository.name }}/${{ needs.context.outputs.env }}
+    steps:
+      # Seuls ces fichiers vont sur le serveur : pas de code source
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            .env.example
+            docker-stack.yml
+            scripts
+          sparse-checkout-cone-mode: false
+
+      # Suit .env.example ; les secrets restent masqués dans les journaux
+      - name: Écrire le .env du serveur
+        env:
+          ENV_VARS_JSON: ${{ toJSON(vars) }}
+          ENV_SECRETS_JSON: ${{ toJSON(secrets) }}
+        run: bash scripts/write-env.sh
+
+      # Les scripts restent sur le serveur, à la version déployée (migrate, seed, remove…)
+      - name: Copier docker-stack.yml et les scripts
+        run: |
+          cp docker-stack.yml "$STACK_DIR/"
+          rm -rf "$STACK_DIR/scripts"
+          cp -r scripts "$STACK_DIR/"
+
+      - name: Déployer
+        run: bash "$STACK_DIR/scripts/deploy.sh" "${{ needs.context.outputs.env }}" "${{ needs.context.outputs.tag }}"
+
+      # Site protégé (BASIC_AUTH_USER rempli) : 401 prouve que Traefik route bien vers le site
+      - name: Vérifier que le site répond
+        env:
+          URL: https://${{ vars.DOMAIN_NAME }}/
+          EXPECTED: ${{ vars.BASIC_AUTH_USER && '401' || '200' }}
+        run: |
+          for _ in {1..10}; do
+            code=$(curl -sS -o /dev/null -w '%{http_code}' "$URL" || true)
+            [[ $code == "$EXPECTED" ]] && exit 0
+            sleep 6
+          done
+          echo "::error::$URL répond $code (attendu : $EXPECTED)"
+          exit 1
+
+      - name: Nettoyer les images inutilisées
+        if: always()
+        run: docker image prune -f

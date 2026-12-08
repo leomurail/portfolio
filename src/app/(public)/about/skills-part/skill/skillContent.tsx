@@ -20,7 +20,7 @@ export default function SkillContent({ picked }: props) {
     <li className="app skill" key={index}>
       <Image
         src={param.path}
-        alt={`icône de l'application ${param.name} que Léo Murail maitrise`}
+        alt={`Icône ${param.name}`}
         width={50}
         height={50}
       />
@@ -31,7 +31,7 @@ export default function SkillContent({ picked }: props) {
   return (
     <div className="skill-content">
       <div className="skill-content-inner">
-        <h3>Je maîtrise</h3>
+        <h3>Outils &amp; technologies</h3>
         {/*to capitalize*/}
         <div className="skill-apps">
           <ul>{appsEl}</ul>

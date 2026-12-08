@@ -20,3 +20,14 @@
   border-radius: 50%;
   flex-shrink: 0;
 }
+
+.timeline-date:last-child .line::after {
+  content: "";
+  position: absolute;
+  left: 100%;
+  top: 0;
+  width: 100vw;
+  height: 4px;
+  background-color: var(--light-blue-color);
+  pointer-events: none;
+}

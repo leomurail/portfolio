@@ -14,6 +14,7 @@ model Categories {
   name            String   @db.VarChar(64)
   slug            String   @db.VarChar(64)
   color           String  @db.VarChar(64)
+  icon            String?  @db.VarChar(128)
   projects        Projects[]
 }
 
@@ -47,6 +48,7 @@ model Projects {
   category        Categories  @relation(fields: [category_id], references: [id])
   tags_join       TagsJoin[]
   desc            String?     @db.Text
+  content         String?     @db.LongText
 }
 
 model Thumbnails {
@@ -69,4 +71,95 @@ model AdminUsers {
   singleton_key   String?   @unique @db.VarChar(32)
   created_at      DateTime  @default(now())
   updated_at      DateTime  @updatedAt
+}
+
+model JourneyStep {
+  id     Int    @id @default(autoincrement())
+  period String @db.VarChar(100)
+  date   String @db.VarChar(64)
+  title  String @db.VarChar(160)
+  desc   String @db.Text
+  order  Int    @default(0)
+}
+
+model SkillCategory {
+  id    Int         @id @default(autoincrement())
+  slug  String      @unique @db.VarChar(64)
+  title String      @db.VarChar(128)
+  desc  String      @db.Text
+  icon  String      @db.VarChar(128)
+  order Int         @default(0)
+  tools SkillTool[]
+}
+
+model SkillTool {
+  id              Int           @id @default(autoincrement())
+  name            String        @db.VarChar(64)
+  iconPath        String        @db.VarChar(255)
+  order           Int           @default(0)
+  skillCategoryId Int
+  skillCategory   SkillCategory @relation(fields: [skillCategoryId], references: [id], onDelete: Cascade)
+}
+
+model WorkProcessStep {
+  id          Int    @id @default(autoincrement())
+  num         String @db.VarChar(8)
+  title       String @db.VarChar(128)
+  description String @db.Text
+  aiTag       String @db.VarChar(128)
+  aiText      String @db.Text
+  order       Int    @default(0)
+}
+
+model FaqItem {
+  id     Int    @id @default(autoincrement())
+  kicker String @db.VarChar(64)
+  title  String @db.VarChar(160)
+  answer String @db.Text
+  order  Int    @default(0)
+}
+
+model BrandProduct {
+  id         Int     @id @default(autoincrement())
+  name       String  @db.VarChar(128)
+  collection String  @db.VarChar(128)
+  productImg String  @db.VarChar(255)
+  posterImg  String  @db.VarChar(255)
+  videoUrl   String  @db.VarChar(255)
+  desc       String  @db.Text
+  isFeatured Boolean @default(false)
+  order      Int     @default(0)
+}
+
+model ContactSettings {
+  id            Int    @id @default(1)
+  intro         String @db.Text
+  email         String @db.VarChar(160)
+  city          String @db.VarChar(100)
+  region        String @db.VarChar(160)
+  responseDelay String @db.VarChar(128)
+}
+
+model SocialLink {
+  id        Int    @id @default(autoincrement())
+  label     String @db.VarChar(64)
+  url       String @db.VarChar(255)
+  icon      String @db.VarChar(128)
+  placement String @db.VarChar(32)
+  order     Int    @default(0)
+}
+
+model ContactReason {
+  id    Int    @id @default(autoincrement())
+  value String @db.VarChar(64)
+  label String @db.VarChar(128)
+  order Int    @default(0)
+}
+
+model LegalPage {
+  id        Int      @id @default(autoincrement())
+  slug      String   @unique @db.VarChar(64)
+  title     String   @db.VarChar(128)
+  content   String   @db.LongText
+  updatedAt DateTime @updatedAt
 }

@@ -6,6 +6,7 @@ import { Button } from "@/ui/components/ui/button";
 import { Input } from "@/ui/components/ui/input";
 import { Label } from "@/ui/components/ui/label";
 import { ProjectActions } from "@/lib/actions/admin";
+import { RichTextEditor } from "@/ui/components/admin/rich-text-editor";
 
 type Props = {
   project?: any;
@@ -44,7 +45,7 @@ export function ProjectForm({ project, categories, thumbnails, tags }: Props) {
   return (
     <form
       onSubmit={handleSubmit}
-      className="space-y-6 max-w-2xl bg-card p-6 rounded-lg border"
+      className="space-y-6 max-w-4xl bg-card p-6 rounded-lg border"
     >
       <div className="grid gap-4">
         <div className="grid gap-2">
@@ -58,17 +59,33 @@ export function ProjectForm({ project, categories, thumbnails, tags }: Props) {
         </div>
 
         <div className="grid gap-2">
-          <Label htmlFor="url">URL du projet</Label>
-          <Input id="url" name="url" defaultValue={project?.url} required />
+          <Label htmlFor="url">URL du projet (optionnel)</Label>
+          <Input id="url" name="url" defaultValue={project?.url ?? ""} />
         </div>
 
         <div className="grid gap-2">
-          <Label htmlFor="desc">Description</Label>
+          <Label htmlFor="desc">Description courte (chapô)</Label>
+          <p className="text-xs text-muted-foreground">
+            Affichée en introduction en haut de la page projet (2 à 3 phrases).
+          </p>
           <textarea
             id="desc"
             name="desc"
-            className="flex min-h-[120px] w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm shadow-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
-            defaultValue={project?.desc}
+            rows={3}
+            className="flex min-h-[84px] w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm shadow-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
+            defaultValue={project?.desc ?? ""}
+          />
+        </div>
+
+        <div className="grid gap-2">
+          <Label>Description longue (article / étude de cas)</Label>
+          <p className="text-xs text-muted-foreground">
+            Contenu éditorial complet affiché au format article sous la
+            miniature (titres, listes, captures d&apos;écran, blocs de code).
+          </p>
+          <RichTextEditor
+            name="content"
+            initialValue={project?.content ?? ""}
           />
         </div>
 
