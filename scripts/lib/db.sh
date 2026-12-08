@@ -4,15 +4,15 @@
 # À appeler depuis le dossier de la stack, avec le .env chargé (MYSQL_*), après stack_export.
 #
 # Note : tant que le projet utilise prisma/schema.prisma sans dossier prisma/migrations/,
-# MIGRATE_CMD exécute « npx prisma db push ». Passer à « npx prisma migrate deploy » dès
-# qu'une migration initiale aura été générée.
+# MIGRATE_CMD exécute « node ./node_modules/prisma/build/index.js db push » (npx est absent de migrator).
+# Passer à « migrate deploy » dès qu'une migration initiale aura été générée.
 
 [[ -n ${_LIB_DB_LOADED:-} ]] && return
 readonly _LIB_DB_LOADED=1
 
 readonly DB_WAIT_ATTEMPTS=30   # × DB_WAIT_DELAY
 readonly DB_WAIT_DELAY=2       # secondes
-readonly -a MIGRATE_CMD=(npx prisma db push)
+readonly -a MIGRATE_CMD=(node ./node_modules/prisma/build/index.js db push)
 
 # db_exists <env> : la base existe-t-elle déjà ? (sinon : premier déploiement)
 db_exists() {

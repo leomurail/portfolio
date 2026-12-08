@@ -2,7 +2,8 @@
 # Le développement local utilise docker/Dockerfile.local.
 #
 #   deps        dépendances (node_modules + client Prisma généré)
-#   builder     code + compilation        -> image des MIGRATIONS (target: builder)
+#   builder     code + compilation
+#   migrator    image minimale pour les migrations et le seed (target: migrator)
 #   runner      site compilé, minimal     -> image de l'APPLICATION (target: runner)
 #
 # Aucun secret ni valeur d'exécution ici : tout arrive au démarrage par l'environnement du service.
@@ -42,6 +43,23 @@ RUN --mount=type=cache,id=next-cache,target=/app/.next/cache \
          JWT_SECRET="build-only-secret-at-least-32-chars-long" \
          NEXT_TELEMETRY_DISABLED=1 && \
   npm run build
+
+
+# --- migrator : image minimale pour les migrations et le seed -----------------
+FROM base AS migrator
+# libc6-compat : requis par les moteurs Prisma sous Alpine
+# hadolint ignore=DL3018
+RUN apk add --no-cache libc6-compat
+WORKDIR /app
+
+# Supprime npm/yarn/corepack inutiles à l'exécution (élimine les CVE du npm embarqué)
+RUN rm -rf /usr/local/lib/node_modules/npm /usr/local/lib/node_modules/corepack \
+           /usr/local/bin/npm /usr/local/bin/npx /usr/local/bin/corepack \
+           /opt/yarn* /usr/local/bin/yarn /usr/local/bin/yarnpkg
+
+COPY --from=deps /app/node_modules ./node_modules
+COPY package.json ./
+COPY prisma ./prisma/
 
 
 # --- runner : image de l'application ------------------------------------------
