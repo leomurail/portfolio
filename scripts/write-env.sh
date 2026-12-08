@@ -5,12 +5,13 @@
 #
 # Entrées, fournies par le workflow (variables d'environnement) :
 #   ENV_VARS_JSON     toJSON(vars)     les « Variables » de l'Environment GitHub
-#   ENV_SECRETS_JSON  toJSON(secrets)  les « Secrets » de l'Environment GitHub
+#   SECRET_<CLÉ>      chaque secret de .env.example passé explicitement (ex. SECRET_JWT_SECRET)
+#                     — évite toJSON(secrets) et l'alerte anti-exfiltration GitHub
 #   STACK_DIR         dossier de destination, ex. /srv/<projet>/development
 #
 # Dans .env.example, chaque clé est précédée de « # [github: variable|secret] » (suivi de « dépôt »
 # pour une valeur commune, et/ou de « facultatif »), ou de « # [local] » (ignorée ici).
-# toJSON(vars|secrets) contient déjà les deux niveaux (dépôt et Environment) fusionnés.
+# toJSON(vars) contient déjà les deux niveaux (dépôt et Environment) fusionnés.
 # Rien n'est écrit s'il manque une valeur.
 set -euo pipefail
 
@@ -22,16 +23,22 @@ source "$SCRIPT_DIR/lib/example.sh"
 
 readonly EXAMPLE_FILE="$SCRIPT_DIR/../.env.example"
 
-# Le JSON où chercher selon le type (lu sur l'entrée standard par jq : rien
-# n'apparaît dans la liste des processus)
+# Lit la valeur selon le type : JSON (stdin jq) pour les variables, variable d'environnement
+# explicite SECRET_<CLÉ> pour les secrets (évite toJSON(secrets) et les collisions d'env).
 github_value() {
-  local key=$1 type=$2 json
+  local key=$1 type=$2 var_name
   case $type in
-    variable) json=$ENV_VARS_JSON ;;
-    secret)   json=$ENV_SECRETS_JSON ;;
-    *)        return 0 ;;
+    variable)
+      jq -r --arg k "$key" '.[$k] // empty' <<<"$ENV_VARS_JSON"
+      ;;
+    secret)
+      var_name="SECRET_${key}"
+      printf '%s' "${!var_name:-}"
+      ;;
+    *)
+      return 0
+      ;;
   esac
-  jq -r --arg k "$key" '.[$k] // empty' <<<"$json"
 }
 
 # check_entry <clé> <type> <facultatif> <valeur> <valeur_dans_l_autre_type> <niveau>
@@ -68,7 +75,7 @@ write_env_file() {
 }
 
 main() {
-  env_require ENV_VARS_JSON ENV_SECRETS_JSON STACK_DIR
+  env_require ENV_VARS_JSON STACK_DIR
 
   local key type optional value misplaced problem
   local -a lines=() problems=()

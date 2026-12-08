@@ -22,7 +22,7 @@ Tous les scripts suivent les conventions `set -euo pipefail`, `usage()`, `main "
 | `scripts/destroy.sh` | Poste local | `./scripts/destroy.sh` | Exécute `docker compose down -v --rmi all` et supprime `node_modules` et `.env` |
 | `scripts/github-env.sh` | Poste local (`gh`) | `./scripts/github-env.sh <env> [--force]` | Crée ou complète l'Environment GitHub (Variables, Secrets, et variables de dépôt `NODE_VERSION` / `MYSQL_VERSION`) |
 | `scripts/ci/audit-deps.sh` | Poste local & CI | `./scripts/ci/audit-deps.sh [dossier]` | Lance `npm audit --omit=dev --audit-level=high` (détection par lockfile) |
-| `scripts/write-env.sh` | Runner VPS (CI) | `ENV_VARS_JSON=… ENV_SECRETS_JSON=… STACK_DIR=… ./scripts/write-env.sh` | Valide et écrit `/srv/portfolio/<env>/.env` en `umask 077` depuis les Variables/Secrets GitHub |
+| `scripts/write-env.sh` | Runner VPS (CI) | `ENV_VARS_JSON=… SECRET_<CLÉ>=… STACK_DIR=… ./scripts/write-env.sh` | Valide et écrit `/srv/portfolio/<env>/.env` en `umask 077` depuis les Variables/Secrets GitHub |
 | `scripts/deploy.sh` | Runner VPS (CI) | `./scripts/deploy.sh <env> <tag>` | Pull l'image, applique le schéma Prisma, déploie la stack Swarm et vérifie l'état du service |
 | `scripts/migrate.sh` | Serveur VPS | `./scripts/migrate.sh <env> [tag]` | Relance manuellement les migrations sur une stack existante |
 | `scripts/seed.sh` | Serveur VPS | `./scripts/seed.sh <env> [tag]` | Exécute `node prisma/seed.ts` via l'image `migrator` puis redémarre le service `app` |
