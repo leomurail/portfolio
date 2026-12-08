@@ -67,7 +67,7 @@ fixed_value() {
 suggested_value() {
   case $1 in
     BASIC_AUTH_USER) [[ $ENV_NAME != production ]] && echo admin ;;   # production : vide = site public
-    NODE_VERSION)    echo 24.11.1 ;;
+    NODE_VERSION)    echo 24.23.0 ;;
     MYSQL_VERSION)   echo 8.0 ;;
   esac
   return 0

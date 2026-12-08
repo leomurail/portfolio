@@ -12,6 +12,8 @@
 ARG NODE_VERSION
 
 FROM node:${NODE_VERSION}-alpine AS base
+# Applique les derniers correctifs de sécurité OS Alpine publiés depuis le build de l'image
+RUN apk upgrade --no-cache
 
 
 # --- deps : dépendances --------------------------------------------------------
@@ -45,6 +47,11 @@ RUN --mount=type=cache,id=next-cache,target=/app/.next/cache \
 # --- runner : image de l'application ------------------------------------------
 FROM base AS runner
 WORKDIR /app
+
+# Supprime npm/yarn/corepack inutiles à l'exécution (réduit la surface d'attaque)
+RUN rm -rf /usr/local/lib/node_modules/npm /usr/local/lib/node_modules/corepack \
+           /usr/local/bin/npm /usr/local/bin/npx /usr/local/bin/corepack \
+           /opt/yarn* /usr/local/bin/yarn /usr/local/bin/yarnpkg
 
 COPY --from=builder --chown=node:node /app/public ./public
 # Dossier où Next.js écrit son cache runtime

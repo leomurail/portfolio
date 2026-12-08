@@ -42,7 +42,7 @@ local_default() {
 
   case $key in
     COMPOSE_PROJECT_NAME)    echo "$PROJECT_NAME" ;;
-    NODE_VERSION)            echo 24.11.1 ;;
+    NODE_VERSION)            echo 24.23.0 ;;
     MYSQL_VERSION)           echo 8.0 ;;
     NODE_ENV)                echo development ;;
     HOSTNAME)                echo 0.0.0.0 ;;
